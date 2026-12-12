@@ -347,18 +347,56 @@ export default function Services() {
     <div ref={pageRef} className="srv-page">
       <SEO
         title="Services"
-        description="Website development, web applications, SEO, Google Ads, Meta Ads, social media marketing, video editing, branding, and technical consulting from one unified team."
+        description="Full-service website development, web apps, technical SEO, Google & Meta Ads, social media, video editing, and branding from VJ Enterprises Digital Solutions."
         path="/services"
-        schema={{
-          '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          itemListElement: services.map((service, index) => ({
-            '@type': 'Service',
-            position: index + 1,
-            name: service.title,
-            description: service.description,
-          })),
-        }}
+        schema={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'VJ Enterprises Digital Solutions Services',
+            itemListElement: services.map((service, index) => ({
+              '@type': 'Service',
+              position: index + 1,
+              name: service.title,
+              description: service.description,
+              provider: {
+                '@type': 'Organization',
+                name: company.name,
+                url: company.domain,
+              },
+            })),
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: serviceFaqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+              },
+            })),
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${company.domain}/`,
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Services',
+                item: `${company.domain}/services/`,
+              },
+            ],
+          },
+        ]}
       />
 
       {/* 1. HERO */}
