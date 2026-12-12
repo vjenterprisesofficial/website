@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BadgeCheck,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -22,7 +23,7 @@ import {
   serviceHeroStats,
   serviceLines,
   timelineSteps,
-  trustedClientNames,
+  trustedBrands,
   workStripSamples,
 } from '../assets/servicesPageData.js';
 import { submitContactForm } from '../api/contactService.js';
@@ -43,7 +44,11 @@ const getInitials = (name) =>
 
 export default function Services() {
   const pageRef = useRef(null);
+  const stackRef = useRef(null);
+  const jumpNavRef = useRef(null);
   const [activeLineId, setActiveLineId] = useState(serviceLines[0].id);
+  const [caseIndex, setCaseIndex] = useState(0);
+  const [isCasePaused, setIsCasePaused] = useState(false);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
@@ -87,6 +92,123 @@ export default function Services() {
     return () => observer.disconnect();
   }, []);
 
+  // Scroll-driven sticky card stacking depth + active pill sync
+  useEffect(() => {
+    const stackEl = stackRef.current;
+    if (!stackEl) return undefined;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId = 0;
+
+    const updateStack = () => {
+      rafId = 0;
+      const cards = Array.from(stackEl.querySelectorAll('.srv-band'));
+      if (!cards.length) return;
+
+      const isDesktop = window.innerWidth >= 900;
+      const shouldStack = !prefersReduced;
+
+      if (!shouldStack) {
+        cards.forEach((card) => {
+          card.style.removeProperty('--stack-scale');
+          card.style.removeProperty('--stack-brightness');
+        });
+        return;
+      }
+
+      const headerHeight = 72;
+      const baseTop = isDesktop ? 76 : 12;
+      const cascadeStep = isDesktop ? 12 : 8;
+      let currentActiveIdx = 0;
+
+      cards.forEach((card, idx) => {
+        const stickyTop = headerHeight + baseTop + idx * cascadeStep;
+        const rect = card.getBoundingClientRect();
+        if (rect.top <= stickyTop + 48) {
+          currentActiveIdx = idx;
+        }
+      });
+
+      cards.forEach((card, idx) => {
+        const nextCard = cards[idx + 1];
+        if (!nextCard) {
+          card.style.setProperty('--stack-scale', '1');
+          card.style.setProperty('--stack-brightness', '1');
+          return;
+        }
+
+        const currentStickyTop = headerHeight + baseTop + idx * cascadeStep;
+        const nextStickyTop = headerHeight + baseTop + (idx + 1) * cascadeStep;
+        const nextRect = nextCard.getBoundingClientRect();
+        const travel = Math.max(1, card.offsetHeight);
+        // Progress 0 -> 1 as nextCard rises from 1 card height below up to its sticky slot
+        const distance = nextRect.top - nextStickyTop;
+        const rawProgress = 1 - Math.min(Math.max(distance / travel, 0), 1);
+
+        // Also factor in how many cards above are already stacked for layered depth
+        const cardRect = card.getBoundingClientRect();
+        const isStuck = cardRect.top <= currentStickyTop + 4;
+        const depthBehind = Math.max(0, currentActiveIdx - idx - (rawProgress > 0.2 ? 0 : 1));
+        const scale = isStuck
+          ? Math.max(0.9, 1 - rawProgress * 0.038 - depthBehind * 0.015)
+          : 1;
+        const brightness = isStuck
+          ? Math.max(0.88, 1 - rawProgress * 0.035 - depthBehind * 0.02)
+          : 1;
+
+        card.style.setProperty('--stack-scale', scale.toFixed(4));
+        card.style.setProperty('--stack-brightness', brightness.toFixed(4));
+      });
+
+      const nextActiveId = serviceLines[currentActiveIdx]?.id;
+      if (nextActiveId) {
+        setActiveLineId((prev) => (prev === nextActiveId ? prev : nextActiveId));
+      }
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateStack);
+      }
+    };
+
+    updateStack();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  // Keep active jump pill centered inside mobile horizontal pill bar
+  useEffect(() => {
+    const navEl = jumpNavRef.current;
+    if (!navEl || navEl.scrollWidth <= navEl.clientWidth) return;
+    const activePill = navEl.querySelector('.srv-jump-pill.active');
+    if (!activePill) return;
+    const targetLeft =
+      activePill.offsetLeft - navEl.clientWidth / 2 + activePill.offsetWidth / 2;
+    navEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeLineId]);
+
+  // Auto-advance single case study card smoothly
+  useEffect(() => {
+    if (isCasePaused) return undefined;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    const timer = window.setInterval(() => {
+      setCaseIndex((prev) => (prev + 1) % workStripSamples.length);
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [isCasePaused]);
+
   // Auto-advance client spotlight smoothly
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -105,12 +227,31 @@ export default function Services() {
     }
   };
 
-  const handleJumpToService = (id) => {
+  const handleJumpToService = (id, targetIdx) => {
     setActiveLineId(id);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const stackEl = stackRef.current;
+    if (!stackEl) return;
+
+    const cards = Array.from(stackEl.querySelectorAll('.srv-band'));
+    if (!cards[targetIdx]) return;
+
+    const headerHeight = 72;
+    const computedStyle = window.getComputedStyle(stackEl);
+    const stackGap = parseFloat(computedStyle.rowGap || computedStyle.gap || '40') || 40;
+    const stackDocTop = stackEl.getBoundingClientRect().top + window.scrollY;
+
+    let offsetBefore = 0;
+    for (let i = 0; i < targetIdx; i += 1) {
+      offsetBefore += cards[i].offsetHeight + stackGap;
     }
+
+    const isDesktop = window.innerWidth >= 900;
+    const stickyTop = headerHeight + (isDesktop ? 76 + targetIdx * 12 : 12 + targetIdx * 8);
+
+    window.scrollTo({
+      top: Math.max(0, stackDocTop + offsetBefore - stickyTop + 4),
+      behavior: 'smooth',
+    });
   };
 
   const handleScopingSubmit = async (e) => {
@@ -171,15 +312,15 @@ export default function Services() {
   const guides = [
     ...(primaryPost
       ? [
-          {
-            category: primaryPost.category,
-            readTime: primaryPost.readTime,
-            title: primaryPost.title,
-            excerpt: primaryPost.excerpt,
-            to: `/blog/${primaryPost.slug}`,
-            cta: 'Read article',
-          },
-        ]
+        {
+          category: primaryPost.category,
+          readTime: primaryPost.readTime,
+          title: primaryPost.title,
+          excerpt: primaryPost.excerpt,
+          to: `/blog/${primaryPost.slug}`,
+          cta: 'Read article',
+        },
+      ]
       : []),
     {
       category: 'Case Studies',
@@ -271,52 +412,136 @@ export default function Services() {
         </div>
       </section>
 
-      {/* 2. WORK & INTERFACES MARQUEE STRIP */}
-      <section className="srv-work-strip" aria-label="Interfaces and campaigns crafted by our team">
-        <div className="container srv-strip-header">
-          <p className="srv-strip-title">Interfaces &amp; campaigns crafted by our team</p>
-          <Link className="srv-strip-more" to="/portfolio">
-            See all case studies <ArrowRight size={16} />
-          </Link>
-        </div>
+      {/* 2. CASE STUDIES — ONE CARD AT A TIME SHOWCASE */}
+      <section
+        className="srv-work-strip"
+        aria-label="Interfaces and campaigns crafted by our team"
+        onMouseEnter={() => setIsCasePaused(true)}
+        onMouseLeave={() => setIsCasePaused(false)}
+      >
+        <div className="container srv-case-stage">
+          <div className="srv-case-info">
+            <p className="eyebrow">Selected Work</p>
+            <h2>Interfaces &amp; campaigns crafted by our team</h2>
+            <p className="srv-case-sub">
+              Real web portals, conversion landing pages, and paid growth campaigns built for measurable business impact.
+            </p>
 
-        <div className="srv-marquee-viewport" role="region" aria-label="Work samples carousel">
-          <div className="srv-marquee-track">
-            {[...workStripSamples, ...workStripSamples].map((sample, idx) => (
-              <Link
-                key={`${sample.title}-${idx}`}
-                to="/portfolio"
-                className="srv-work-card"
-                tabIndex={idx >= workStripSamples.length ? -1 : undefined}
-                aria-hidden={idx >= workStripSamples.length ? 'true' : undefined}
-              >
-                <div className="srv-work-thumb">
-                  <img
-                    src={resolveAsset(sample.image)}
-                    alt={sample.title}
-                    loading="lazy"
-                  />
-                  <span className="srv-work-badge">{sample.metric}</span>
-                </div>
-                <div className="srv-work-meta">
-                  <span>{sample.category}</span>
-                  <strong>{sample.title}</strong>
-                </div>
+            <div className="srv-case-controls">
+              <div className="srv-case-arrows">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Previous case study"
+                  onClick={() =>
+                    setCaseIndex((prev) => (prev - 1 + workStripSamples.length) % workStripSamples.length)
+                  }
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <span className="srv-case-counter">
+                  {String(caseIndex + 1).padStart(2, '0')} / {String(workStripSamples.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Next case study"
+                  onClick={() => setCaseIndex((prev) => (prev + 1) % workStripSamples.length)}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+
+              <Link className="srv-strip-more" to="/portfolio">
+                See all case studies <ArrowRight size={16} />
               </Link>
-            ))}
+            </div>
+
+            <div className="srv-case-dots" role="tablist" aria-label="Case study slides">
+              {workStripSamples.map((sample, idx) => (
+                <button
+                  key={sample.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={caseIndex === idx}
+                  aria-label={`View ${sample.title}`}
+                  className={`srv-case-dot ${caseIndex === idx ? 'is-active' : ''}`}
+                  onClick={() => setCaseIndex(idx)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="srv-case-deck" aria-live="polite">
+            {(() => {
+              const activeSample = workStripSamples[caseIndex];
+              return (
+                <Link key={activeSample.title} to="/portfolio" className="srv-case-card">
+                  <div className="srv-case-thumb">
+                    <img
+                      src={resolveAsset(activeSample.image)}
+                      alt={activeSample.title}
+                    />
+                    <span className="srv-work-badge">{activeSample.metric}</span>
+                  </div>
+                  <div className="srv-case-meta">
+                    <div>
+                      <span>{activeSample.category}</span>
+                      <strong>{activeSample.title}</strong>
+                    </div>
+                    <span className="srv-case-go" aria-hidden="true">
+                      <ArrowRight size={18} />
+                    </span>
+                  </div>
+                  {!isCasePaused && (
+                    <span key={`prog-${caseIndex}`} className="srv-case-progress" aria-hidden="true" />
+                  )}
+                </Link>
+              );
+            })()}
           </div>
         </div>
       </section>
 
-      {/* 3. TRUSTED CLIENTS */}
-      <section className="srv-clients" aria-label="Trusted clients">
-        <div className="container srv-clients-inner">
-          <p className="srv-clients-label">Trusted by growing brands &amp; organizations</p>
-          <ul className="srv-clients-list">
-            {trustedClientNames.map((client) => (
-              <li key={client}>{client}</li>
+      {/* 3. TRUSTED BRANDS & ORGANIZATIONS */}
+      <section className="srv-clients" aria-labelledby="srv-clients-title">
+        <div className="container">
+          <div className="srv-clients-head" data-reveal="">
+            <div>
+              <p className="eyebrow">Trusted Partners</p>
+              <h2 id="srv-clients-title">Trusted by growing brands &amp; organizations</h2>
+            </div>
+            <div className="srv-clients-pill">
+              <BadgeCheck size={17} />
+              <span>5.0 Verified Client Delivery</span>
+            </div>
+          </div>
+
+          <ul className="srv-brand-grid">
+            {trustedBrands.map((brand, idx) => (
+              <li
+                key={brand.name}
+                className="srv-brand-card"
+                data-reveal=""
+                style={{ '--reveal-delay': `${(idx % 4) * 65}ms` }}
+              >
+                <div className="srv-brand-top">
+                  <span className="srv-brand-emblem" aria-hidden="true">
+                    {brand.initials}
+                  </span>
+                  <span className="srv-brand-sector">{brand.sector}</span>
+                </div>
+                <h3>{brand.name}</h3>
+                <p>{brand.work}</p>
+              </li>
             ))}
           </ul>
+
+          <div className="srv-clients-foot" data-reveal="">
+            <span>Pan-India Digital Delivery</span>
+            <span>Websites, Portals &amp; Paid Growth</span>
+            <span>Long-Term Partner Retention</span>
+          </div>
         </div>
       </section>
 
@@ -333,32 +558,31 @@ export default function Services() {
             </p>
           </div>
 
-          <nav className="srv-jump-nav" aria-label="Service line navigation" data-reveal="">
-            {serviceLines.map((line) => (
+          <nav ref={jumpNavRef} className="srv-jump-nav" aria-label="Service line navigation">
+            {serviceLines.map((line, idx) => (
               <button
                 key={line.id}
                 type="button"
                 className={`srv-jump-pill ${activeLineId === line.id ? 'active' : ''}`}
-                onClick={() => handleJumpToService(line.id)}
+                onClick={() => handleJumpToService(line.id, idx)}
               >
-                <span>/{line.index}</span>
+                <span>{line.index}</span>
                 {line.title.split(':')[0].split('&')[0].trim()}
               </button>
             ))}
           </nav>
 
-          <ol className="srv-stack">
+          <ol ref={stackRef} className="srv-stack">
             {serviceLines.map((line, idx) => (
               <li
                 key={line.id}
                 id={line.id}
                 className="srv-band"
-                data-reveal=""
-                style={{ '--reveal-delay': `${Math.min(idx * 50, 200)}ms` }}
+                style={{ '--band-i': idx }}
               >
                 <div className="srv-band-copy">
                   <span className="srv-band-index" aria-hidden="true">
-                    / {line.index}
+                    {line.index}
                   </span>
                   <h3>{line.title}</h3>
                   <p>{line.description}</p>

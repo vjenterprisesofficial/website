@@ -70,12 +70,55 @@ export const workStripSamples = [
   },
 ];
 
-export const trustedClientNames = [
-  "Nunchaku Association of India",
-  "Karate Bharat",
-  "Swami Connector India",
-  "Sincere Advisors",
-  "Nunchaku Haryana",
+export const trustedBrands = [
+  {
+    name: "Nunchaku Association of India",
+    sector: "National Sports Body",
+    initials: "NA",
+    work: "Official Website & Social",
+  },
+  {
+    name: "Karate Bharat",
+    sector: "National Sports Portal",
+    initials: "KB",
+    work: "Athlete & Event Registry",
+  },
+  {
+    name: "Swami Connector India",
+    sector: "Automotive & Electrical B2B",
+    initials: "SC",
+    work: "Product Catalog & Consulting",
+  },
+  {
+    name: "Sincere Advisors",
+    sector: "Wealth Management",
+    initials: "SA",
+    work: "Meta Ads & Lead Funnel",
+  },
+  {
+    name: "Nunchaku Haryana",
+    sector: "Regional Sports Body",
+    initials: "NH",
+    work: "Tournament Portal",
+  },
+  {
+    name: "OM Group",
+    sector: "Corporate & Enterprise",
+    initials: "OG",
+    work: "Digital Operations",
+  },
+  {
+    name: "OM Public School",
+    sector: "Education Institution",
+    initials: "OP",
+    work: "Institutional Web Platform",
+  },
+  {
+    name: "Dhruv Khandesh Masale",
+    sector: "Consumer & Retail",
+    initials: "DK",
+    work: "Brand & Digital Scale",
+  },
 ];
 
 export const serviceLines = [
