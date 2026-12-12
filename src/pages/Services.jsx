@@ -45,6 +45,7 @@ export default function Services() {
   const pageRef = useRef(null);
   const [activeLineId, setActiveLineId] = useState(serviceLines[0].id);
   const [reviewIndex, setReviewIndex] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   // Project scoping form state
   const [selectedService, setSelectedService] = useState('');
@@ -683,17 +684,40 @@ export default function Services() {
           </div>
 
           <div className="srv-faq-items" data-reveal="">
-            {serviceFaqs.map((faq, idx) => (
-              <details key={faq.question} className="srv-faq-item" open={idx === 0}>
-                <summary>
-                  <span>{faq.question}</span>
-                  <ChevronDown size={19} className="srv-faq-chevron" />
-                </summary>
-                <div className="srv-faq-answer">
-                  <p>{faq.answer}</p>
+            {serviceFaqs.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={faq.question}
+                  className={`srv-faq-item ${isOpen ? 'is-open' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="srv-faq-trigger"
+                    aria-expanded={isOpen}
+                    aria-controls={`srv-faq-panel-${idx}`}
+                    id={`srv-faq-btn-${idx}`}
+                    onClick={() =>
+                      setOpenFaqIndex((prev) => (prev === idx ? -1 : idx))
+                    }
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown size={19} className="srv-faq-chevron" />
+                  </button>
+                  <div
+                    id={`srv-faq-panel-${idx}`}
+                    role="region"
+                    aria-labelledby={`srv-faq-btn-${idx}`}
+                    className="srv-faq-collapse"
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="srv-faq-answer">
+                      <p>{faq.answer}</p>
+                    </div>
+                  </div>
                 </div>
-              </details>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

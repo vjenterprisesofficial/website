@@ -1216,47 +1216,65 @@ main:has(.srv-page) {
   border: 1px solid var(--srv-line);
   border-radius: var(--srv-radius-md);
   background: var(--srv-bg);
-  padding: 18px 20px;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
-.srv-faq-item[open] {
+.srv-faq-item.is-open {
   border-color: rgba(228, 66, 45, 0.35);
   background: var(--srv-surface);
   box-shadow: var(--srv-shadow);
 }
 
-.srv-faq-item summary {
-  list-style: none;
+.srv-faq-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 18px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
+  text-align: left;
   font-weight: 800;
   font-size: 1.02rem;
   cursor: pointer;
   color: var(--srv-ink);
 }
 
-.srv-faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
 .srv-faq-chevron {
   flex: 0 0 auto;
   color: var(--srv-accent);
-  transition: transform 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.srv-faq-item[open] .srv-faq-chevron {
+.srv-faq-item.is-open .srv-faq-chevron {
   transform: rotate(180deg);
 }
 
+.srv-faq-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease;
+}
+
+.srv-faq-item.is-open .srv-faq-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
 .srv-faq-answer {
-  padding-top: 12px;
+  overflow: hidden;
+  padding: 0 20px;
   color: var(--srv-muted);
   line-height: 1.65;
   font-size: 0.95rem;
+}
+
+.srv-faq-item.is-open .srv-faq-answer {
+  padding-bottom: 18px;
 }
 
 .srv-faq-answer p {
