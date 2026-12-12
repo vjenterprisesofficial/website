@@ -24,6 +24,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -35,6 +37,7 @@ body {
   line-height: 1.55;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -913,8 +916,22 @@ h3 {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
+}
+
+.footer-grid > * {
+  min-width: 0;
+}
+
+.contact-list li {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.contact-list a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .footer h2 {

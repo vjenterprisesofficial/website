@@ -33,7 +33,29 @@ const staticRoutes = [
   {
     path: 'services',
     title: 'Services | VJ Enterprises Digital Solutions',
-    description: 'Explore website development, SEO, digital marketing, social media marketing, Google Ads, Meta Ads, video editing, branding, and consulting services.'
+    description: 'Full-service website development, web apps, technical SEO, Google & Meta Ads, social media, video editing, and branding from VJ Enterprises Digital Solutions.',
+    keywords: [
+      'website development',
+      'web application development',
+      'SEO services',
+      'digital marketing agency',
+      'Google Ads management',
+      'Meta Ads agency',
+      'social media marketing',
+      'video editing',
+      'branding and UI UX design',
+      'technical consulting'
+    ],
+    schema: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${DOMAIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${DOMAIN}/services/` }
+        ]
+      }
+    ]
   },
   {
     path: 'portfolio',
@@ -132,7 +154,10 @@ for (const route of staticRoutes) {
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
-  const seoHtml = generateSeoHtml(route.title, route.description, route.path);
+  const seoHtml = generateSeoHtml(route.title, route.description, route.path, {
+    keywords: route.keywords,
+    schema: route.schema
+  });
   fs.writeFileSync(path.join(dirPath, 'index.html'), seoHtml, 'utf-8');
   console.log(`- Generated static route: /${route.path}`);
 }
