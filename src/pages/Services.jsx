@@ -1,18 +1,211 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 import SEO from '../components/SEO.jsx';
-import SectionHeader from '../components/SectionHeader.jsx';
-import ServiceCard from '../components/ServiceCard.jsx';
-import CTA from '../components/CTA.jsx';
-import FAQ from '../components/FAQ.jsx';
-import { services } from '../assets/siteData.js';
+import { company, services, testimonials } from '../assets/siteData.js';
+import { blogPosts } from '../assets/blogData.js';
+import {
+  engagementModels,
+  industrySectors,
+  serviceFaqs,
+  serviceHeroStats,
+  serviceLines,
+  timelineSteps,
+  trustedClientNames,
+  workStripSamples,
+} from '../assets/servicesPageData.js';
+import { submitContactForm } from '../api/contactService.js';
+import '../styles/services.css';
 
-const featuredNames = new Set(['Website Development', 'SEO Services', 'Digital Marketing', 'Social Media Marketing', 'Video Editing', 'Branding and Design']);
+const baseUrl = import.meta.env.BASE_URL;
+
+const resolveAsset = (path) =>
+  path.startsWith('http') ? path : `${baseUrl}${path.replace(/^\//, '')}`;
+
+const getInitials = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
 
 export default function Services() {
+  const pageRef = useRef(null);
+  const [activeLineId, setActiveLineId] = useState(serviceLines[0].id);
+  const [reviewIndex, setReviewIndex] = useState(0);
+
+  // Project scoping form state
+  const [selectedService, setSelectedService] = useState('');
+  const [budgetRange, setBudgetRange] = useState('');
+  const [sourceChannel, setSourceChannel] = useState('');
+  const [formLoading, setFormLoading] = useState(false);
+  const [formStatus, setFormStatus] = useState({ type: '', message: '' });
+
+  const activeReview = testimonials[reviewIndex];
+  const reviewStars = useMemo(
+    () => Array.from({ length: activeReview.rating }, (_, idx) => idx),
+    [activeReview.rating]
+  );
+
+  // IntersectionObserver for smooth GPU-friendly scroll reveal animations
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return undefined;
+
+    const elements = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-advance client spotlight smoothly
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setReviewIndex((prev) => (prev + 1) % testimonials.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const scrollToScoping = (presetService = '') => {
+    if (presetService) {
+      setSelectedService(presetService);
+    }
+    const el = document.getElementById('srv-contact');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleJumpToService = (id) => {
+    setActiveLineId(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleScopingSubmit = async (e) => {
+    e.preventDefault();
+    setFormLoading(true);
+    setFormStatus({ type: '', message: '' });
+
+    const form = e.target;
+    const rawMessage = form.message.value.trim();
+    const contextParts = [];
+    if (form.company.value.trim()) {
+      contextParts.push(`Company: ${form.company.value.trim()}`);
+    }
+    if (budgetRange) {
+      contextParts.push(`Budget: ${budgetRange}`);
+    }
+    if (sourceChannel) {
+      contextParts.push(`Source: ${sourceChannel}`);
+    }
+
+    const enrichedMessage =
+      contextParts.length > 0
+        ? `${rawMessage}\n\n[${contextParts.join(' | ')}]`
+        : rawMessage;
+
+    const payload = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      service: selectedService || form.service.value,
+      message: enrichedMessage,
+      formType: 'services_scoping',
+    };
+
+    const result = await submitContactForm(payload);
+
+    if (result.success) {
+      setFormStatus({
+        type: 'success',
+        message:
+          'Thank you! Your project brief is with our team. Expect a reply within 12 hours with next steps.',
+      });
+      form.reset();
+      setSelectedService('');
+      setBudgetRange('');
+      setSourceChannel('');
+    } else {
+      setFormStatus({
+        type: 'error',
+        message: result.error || 'Unable to submit your enquiry. Please try again.',
+      });
+    }
+
+    setFormLoading(false);
+  };
+
+  const primaryPost = blogPosts[0];
+  const guides = [
+    ...(primaryPost
+      ? [
+          {
+            category: primaryPost.category,
+            readTime: primaryPost.readTime,
+            title: primaryPost.title,
+            excerpt: primaryPost.excerpt,
+            to: `/blog/${primaryPost.slug}`,
+            cta: 'Read article',
+          },
+        ]
+      : []),
+    {
+      category: 'Case Studies',
+      readTime: 'Portfolio',
+      title: 'How custom web portals & ad funnels translate into measurable client growth',
+      excerpt:
+        'Explore real deployments across national sports registries, industrial B2B catalogs, and high-intent financial lead generation.',
+      to: '/portfolio',
+      cta: 'Explore portfolio',
+    },
+    {
+      category: 'Project Scoping',
+      readTime: '48h Turnaround',
+      title: 'Fixed-scope build vs. monthly growth plan: picking the right engagement model',
+      excerpt:
+        'Not sure whether to start with a website rebuild, SEO foundation, or paid ads? Share your goal and get a clear scope in 48 hours.',
+      to: '#srv-contact',
+      cta: 'Request scope call',
+      isAnchor: true,
+    },
+  ];
+
   return (
-    <>
+    <div ref={pageRef} className="srv-page">
       <SEO
         title="Services"
-        description="Explore website development, SEO, digital marketing, social media marketing, Google Ads, Meta Ads, video editing, branding, and consulting services."
+        description="Website development, web applications, SEO, Google Ads, Meta Ads, social media marketing, video editing, branding, and technical consulting from one unified team."
         path="/services"
         schema={{
           '@context': 'https://schema.org',
@@ -21,36 +214,648 @@ export default function Services() {
             '@type': 'Service',
             position: index + 1,
             name: service.title,
-            description: service.description
-          }))
+            description: service.description,
+          })),
         }}
       />
-      <section className="page-hero">
-        <div className="container narrow">
-          <p className="eyebrow">Services</p>
-          <h1>Focused digital services for stronger websites, campaigns, content, and systems.</h1>
-          <p>Choose a single service or combine capabilities into a complete digital growth program.</p>
+
+      {/* 1. HERO */}
+      <section className="srv-hero">
+        <div className="container">
+          <nav className="srv-breadcrumb srv-hero-anim" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span>Services</span>
+          </nav>
+
+          <div className="srv-hero-grid">
+            <div>
+              <div className="srv-hero-pill srv-hero-anim">
+                <span className="srv-pulse-dot" aria-hidden="true" />
+                Six Integrated Capabilities
+              </div>
+
+              <h1 className="srv-hero-anim-2">
+                Web engineering, design &amp; growth services from{' '}
+                <span className="srv-gradient-text">one unified team.</span>
+              </h1>
+
+              <p className="srv-hero-lead srv-hero-anim-3">
+                VJ Enterprises Digital Solutions brings websites, custom web apps, SEO, Google &amp; Meta ads, video production, and branding under one roof—delivered as fixed-scope projects, monthly growth plans, or dedicated retainers.
+              </p>
+
+              <div className="srv-hero-actions srv-hero-anim-4">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => scrollToScoping()}
+                >
+                  Start a project <ArrowRight size={18} />
+                </button>
+                <a className="btn btn-secondary" href="#srv-lines">
+                  Explore service lines
+                </a>
+              </div>
+            </div>
+
+            <div className="srv-hero-metrics srv-hero-anim-4">
+              {serviceHeroStats.map((stat) => (
+                <div key={stat.label} className="srv-metric-card">
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="section">
-        <div className="container">
-          <SectionHeader
-            eyebrow="Service Cards"
-            title="Core agency services"
-            description="Each service includes strategy, execution, benefits, and a clear next step."
-            align="center"
-          />
-          <div className="card-grid">
-            {services.filter((service) => featuredNames.has(service.title)).map((service) => (
-              <ServiceCard key={service.slug} service={service} />
+      {/* 2. WORK & INTERFACES MARQUEE STRIP */}
+      <section className="srv-work-strip" aria-label="Interfaces and campaigns crafted by our team">
+        <div className="container srv-strip-header">
+          <p className="srv-strip-title">Interfaces &amp; campaigns crafted by our team</p>
+          <Link className="srv-strip-more" to="/portfolio">
+            See all case studies <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        <div className="srv-marquee-viewport" role="region" aria-label="Work samples carousel">
+          <div className="srv-marquee-track">
+            {[...workStripSamples, ...workStripSamples].map((sample, idx) => (
+              <Link
+                key={`${sample.title}-${idx}`}
+                to="/portfolio"
+                className="srv-work-card"
+                tabIndex={idx >= workStripSamples.length ? -1 : undefined}
+                aria-hidden={idx >= workStripSamples.length ? 'true' : undefined}
+              >
+                <div className="srv-work-thumb">
+                  <img
+                    src={resolveAsset(sample.image)}
+                    alt={sample.title}
+                    loading="lazy"
+                  />
+                  <span className="srv-work-badge">{sample.metric}</span>
+                </div>
+                <div className="srv-work-meta">
+                  <span>{sample.category}</span>
+                  <strong>{sample.title}</strong>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <FAQ />
-      <CTA />
-    </>
+      {/* 3. TRUSTED CLIENTS */}
+      <section className="srv-clients" aria-label="Trusted clients">
+        <div className="container srv-clients-inner">
+          <p className="srv-clients-label">Trusted by growing brands &amp; organizations</p>
+          <ul className="srv-clients-list">
+            {trustedClientNames.map((client) => (
+              <li key={client}>{client}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. SIX SERVICE LINES, ONE TEAM */}
+      <section id="srv-lines" className="srv-lines-section" aria-labelledby="srv-lines-title">
+        <div className="container">
+          <div className="srv-lines-header" data-reveal="">
+            <div>
+              <p className="eyebrow">Capabilities</p>
+              <h2 id="srv-lines-title">Six service lines, one team</h2>
+            </div>
+            <p style={{ color: 'var(--muted)', maxWidth: '460px', margin: 0 }}>
+              Start with a single specialized capability or combine engineering, creative, and paid growth into one cohesive roadmap.
+            </p>
+          </div>
+
+          <nav className="srv-jump-nav" aria-label="Service line navigation" data-reveal="">
+            {serviceLines.map((line) => (
+              <button
+                key={line.id}
+                type="button"
+                className={`srv-jump-pill ${activeLineId === line.id ? 'active' : ''}`}
+                onClick={() => handleJumpToService(line.id)}
+              >
+                <span>/{line.index}</span>
+                {line.title.split(':')[0].split('&')[0].trim()}
+              </button>
+            ))}
+          </nav>
+
+          <ol className="srv-stack">
+            {serviceLines.map((line, idx) => (
+              <li
+                key={line.id}
+                id={line.id}
+                className="srv-band"
+                data-reveal=""
+                style={{ '--reveal-delay': `${Math.min(idx * 50, 200)}ms` }}
+              >
+                <div className="srv-band-copy">
+                  <span className="srv-band-index" aria-hidden="true">
+                    / {line.index}
+                  </span>
+                  <h3>{line.title}</h3>
+                  <p>{line.description}</p>
+
+                  <ul className="srv-cap-list" aria-label={`${line.title} capabilities`}>
+                    {line.capabilities.map((cap) => (
+                      <li key={cap}>
+                        <button
+                          type="button"
+                          className="srv-cap-chip"
+                          onClick={() => scrollToScoping(line.serviceValue)}
+                        >
+                          {cap}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="srv-band-actions">
+                    <button
+                      type="button"
+                      className="srv-band-cta"
+                      onClick={() => scrollToScoping(line.serviceValue)}
+                    >
+                      {line.ctaLabel} <ArrowRight size={17} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="srv-band-well">
+                  <div className="srv-well-chrome">
+                    <div className="srv-well-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                    <span className="srv-well-stat">
+                      <i>{line.badgeLabel}:</i> {line.badgeValue}
+                    </span>
+                  </div>
+                  <div className="srv-well-frame">
+                    <img
+                      src={resolveAsset(line.image)}
+                      alt={line.imageAlt}
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 5. GETTING STARTED — DARK TIMELINE BAND */}
+      <section id="srv-start" className="srv-timeline-band" aria-labelledby="srv-start-title">
+        <div className="srv-timeline-glow" aria-hidden="true" />
+        <div className="container">
+          <div className="srv-timeline-intro" data-reveal="">
+            <p className="eyebrow">Getting started</p>
+            <h2 id="srv-start-title">From first conversation to delivery</h2>
+            <p>A clear clock from the moment you contact us.</p>
+          </div>
+
+          <ol className="srv-timeline" data-reveal="">
+            <div className="srv-timeline-track" aria-hidden="true">
+              <span className="srv-timeline-fill" />
+            </div>
+
+            {timelineSteps.map((step, idx) => (
+              <li
+                key={step.index}
+                className="srv-tstep"
+                style={{ '--reveal-delay': `${idx * 100}ms` }}
+              >
+                <p className="srv-tstep-time">
+                  <span className="srv-tstep-figure">{step.figure}</span>
+                  <span className="srv-tstep-unit">{step.unit}</span>
+                </p>
+                <span className="srv-tstep-node" aria-hidden="true" />
+                <p className="srv-tstep-when">{step.when}</p>
+                <h3>
+                  <span className="srv-tstep-idx">{step.index}</span>
+                  {step.title}
+                </h3>
+                <p className="srv-tstep-copy">{step.description}</p>
+                <ul className="srv-tstep-outputs">
+                  {step.outputs.map((out) => (
+                    <li key={out}>{out}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 6. THREE ENGAGEMENT MODELS */}
+      <section id="srv-models" className="srv-models" aria-labelledby="srv-models-title">
+        <div className="container">
+          <div className="section-header" data-reveal="">
+            <p className="eyebrow">Engagement Models</p>
+            <h2 id="srv-models-title">Three ways to work with us, and when each fits</h2>
+            <p>
+              A project ships a finished system, a growth plan brings qualified enquiries, and a retainer keeps your product evolving.
+            </p>
+          </div>
+
+          <div className="srv-models-grid">
+            {engagementModels.map((model, idx) => {
+              const Icon = model.icon;
+              return (
+                <article
+                  key={model.index}
+                  className="srv-model-card"
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${idx * 80}ms` }}
+                >
+                  <div className="srv-model-top">
+                    <div className="icon-wrap">
+                      <Icon size={22} />
+                    </div>
+                    <span className="srv-model-num">/{model.index}</span>
+                  </div>
+                  <h3>{model.title}</h3>
+                  <p>{model.summary}</p>
+                  <div className="srv-model-fit">{model.bestFor}</div>
+                  <ul className="srv-model-bullets">
+                    {model.bullets.map((bullet) => (
+                      <li key={bullet}>
+                        <Check size={16} />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className="srv-band-cta"
+                    onClick={() => scrollToScoping(model.servicePreset)}
+                  >
+                    Talk to our team <ArrowRight size={16} />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CLIENT REVIEWS */}
+      <section id="srv-reviews" className="srv-reviews" aria-labelledby="srv-reviews-title">
+        <div className="container srv-reviews-shell">
+          <div className="srv-lines-header" data-reveal="" style={{ marginBottom: 0 }}>
+            <div>
+              <p className="eyebrow">Client Reviews</p>
+              <h2 id="srv-reviews-title">Rated 5.0 by founders, directors &amp; associations</h2>
+            </div>
+            <div className="stars" aria-label="5 out of 5 stars">
+              {reviewStars.map((star) => (
+                <Star key={star} size={18} fill="currentColor" />
+              ))}
+            </div>
+          </div>
+
+          <article className="srv-review-spotlight" data-reveal="" aria-live="polite">
+            <blockquote className="srv-review-quote">“{activeReview.quote}”</blockquote>
+            <div className="srv-review-footer">
+              <div className="srv-review-author">
+                <div className="srv-review-avatar" aria-hidden="true">
+                  {getInitials(activeReview.name)}
+                </div>
+                <div>
+                  <strong>{activeReview.name}</strong>
+                  <span>{activeReview.role}</span>
+                </div>
+              </div>
+
+              <div className="srv-review-controls">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Previous client review"
+                  onClick={() =>
+                    setReviewIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length)
+                  }
+                >
+                  <ChevronLeft size={19} />
+                </button>
+                <span className="srv-review-count">
+                  {reviewIndex + 1} / {testimonials.length}
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Next client review"
+                  onClick={() => setReviewIndex((prev) => (prev + 1) % testimonials.length)}
+                >
+                  <ChevronRight size={19} />
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* 8. INDUSTRIES WE SERVE */}
+      <section id="srv-industries" className="srv-industries" aria-labelledby="srv-industries-title">
+        <div className="container">
+          <div className="section-header" data-reveal="">
+            <p className="eyebrow">Sectors</p>
+            <h2 id="srv-industries-title">Solutions tailored to how your industry operates</h2>
+            <p>
+              We adapt UX flows, data architecture, and acquisition funnels around the real buying journey in each sector.
+            </p>
+          </div>
+
+          <div className="srv-industries-grid">
+            {industrySectors.map((sector, idx) => {
+              const Icon = sector.icon;
+              return (
+                <article
+                  key={sector.name}
+                  className="srv-industry-card"
+                  data-reveal=""
+                  style={{ '--reveal-delay': `${(idx % 4) * 60}ms` }}
+                >
+                  <div className="srv-industry-icon">
+                    <Icon size={21} />
+                  </div>
+                  <h3>{sector.name}</h3>
+                  <p>{sector.detail}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. GUIDES & INSIGHTS */}
+      <section id="srv-insights" className="srv-insights" aria-labelledby="srv-insights-title">
+        <div className="container">
+          <div className="srv-lines-header" data-reveal="">
+            <div>
+              <p className="eyebrow">Guides &amp; Insights</p>
+              <h2 id="srv-insights-title">Resources for choosing well</h2>
+            </div>
+            <Link className="srv-strip-more" to="/blog">
+              View all insights <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="srv-insights-grid">
+            {guides.map((guide, idx) => (
+              <article
+                key={guide.title}
+                className="srv-insight-card"
+                data-reveal=""
+                style={{ '--reveal-delay': `${idx * 80}ms` }}
+              >
+                <div className="srv-insight-meta">
+                  <span>{guide.category}</span>
+                  <span>{guide.readTime}</span>
+                </div>
+                <h3>{guide.title}</h3>
+                <p>{guide.excerpt}</p>
+                {guide.isAnchor ? (
+                  <button
+                    type="button"
+                    className="text-link"
+                    style={{ background: 'none', border: 0, padding: 0, textAlign: 'left' }}
+                    onClick={() => scrollToScoping()}
+                  >
+                    {guide.cta} <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <Link className="text-link" to={guide.to}>
+                    {guide.cta} <ArrowRight size={16} />
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. STICKY SPLIT FAQ */}
+      <section id="srv-faq" className="srv-faq" aria-labelledby="srv-faq-title">
+        <div className="container srv-faq-layout">
+          <div className="srv-faq-sidebar" data-reveal="">
+            <p className="eyebrow">FAQ</p>
+            <h2 id="srv-faq-title">Questions about our services</h2>
+
+            <div className="srv-founder-box">
+              <div className="srv-founder-top">
+                <div className="srv-founder-avatar" aria-hidden="true">
+                  VJ
+                </div>
+                <div>
+                  <strong>Talk to the people who do the work</strong>
+                  <p>
+                    Speak directly with the engineering and marketing leads who will execute your project. We respond within 12 hours.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ width: '100%' }}
+                onClick={() => scrollToScoping()}
+              >
+                Talk to our team <ArrowRight size={17} />
+              </button>
+
+              <div className="srv-founder-mail">
+                <Mail size={16} />
+                <span>
+                  Prefer email?{' '}
+                  <a href={`mailto:${company.email}`}>{company.email}</a>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="srv-faq-items" data-reveal="">
+            {serviceFaqs.map((faq, idx) => (
+              <details key={faq.question} className="srv-faq-item" open={idx === 0}>
+                <summary>
+                  <span>{faq.question}</span>
+                  <ChevronDown size={19} className="srv-faq-chevron" />
+                </summary>
+                <div className="srv-faq-answer">
+                  <p>{faq.answer}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 11. PROJECT SCOPING / CONVERSATION STAGE */}
+      <section id="srv-contact" className="srv-contact-stage" aria-labelledby="srv-contact-title">
+        <div className="container srv-contact-grid">
+          <div className="srv-contact-pitch" data-reveal="">
+            <p className="eyebrow">Start a conversation</p>
+            <h2 id="srv-contact-title">Tell us what you want to build, launch, or grow.</h2>
+            <p>
+              Share a quick overview of your website, web app, or marketing goals. We reply within 12 hours with clear next steps and deliver a written scope within 48 hours of our call.
+            </p>
+
+            <ul className="srv-guarantees">
+              <li>
+                <CheckCircle2 size={18} />
+                <span>First reply within 12 hours</span>
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                <span>Written scope &amp; transparent quote within 48 hours</span>
+              </li>
+              <li>
+                <CheckCircle2 size={18} />
+                <span>Direct access to developers, designers &amp; marketers</span>
+              </li>
+              <li>
+                <ShieldCheck size={18} />
+                <span>100% ownership of code, content &amp; ad accounts</span>
+              </li>
+            </ul>
+
+            <div className="srv-trust-badge">
+              <div className="icon-wrap">
+                <Sparkles size={20} />
+              </div>
+              <div>
+                <strong>{company.name}</strong>
+                <span>{company.address} • 5.0 Client Delivery Rating</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="srv-form-card" data-reveal="">
+            <form id="gtm-lead-form" className="srv-form-grid" onSubmit={handleScopingSubmit}>
+              <label>
+                Full Name
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Your full name"
+                  required
+                />
+              </label>
+
+              <label>
+                Work Email
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="you@company.com"
+                  required
+                />
+              </label>
+
+              <label>
+                Phone / WhatsApp
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="+91 98765 43210"
+                  required
+                />
+              </label>
+
+              <label>
+                Company (optional)
+                <input
+                  type="text"
+                  name="company"
+                  placeholder="Your company or brand"
+                />
+              </label>
+
+              <label>
+                What do you need?
+                <select
+                  name="service"
+                  required
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Select a service
+                  </option>
+                  {services.map((srv) => (
+                    <option key={srv.slug} value={srv.title}>
+                      {srv.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Estimated Budget (optional)
+                <select
+                  name="budget"
+                  value={budgetRange}
+                  onChange={(e) => setBudgetRange(e.target.value)}
+                >
+                  <option value="">Select a range</option>
+                  <option value="Under ₹25,000">Under ₹25,000</option>
+                  <option value="₹25,000 – ₹75,000">₹25,000 – ₹75,000</option>
+                  <option value="₹75,000 – ₹2,00,000">₹75,000 – ₹2,00,000</option>
+                  <option value="₹2,00,000+ / Monthly Retainer">₹2,00,000+ / Monthly Retainer</option>
+                </select>
+              </label>
+
+              <label className="srv-form-full">
+                How did you find us? (optional)
+                <select
+                  name="source"
+                  value={sourceChannel}
+                  onChange={(e) => setSourceChannel(e.target.value)}
+                >
+                  <option value="">Select an option</option>
+                  <option value="Google Search">Google Search</option>
+                  <option value="Social Media">LinkedIn / Instagram / Facebook</option>
+                  <option value="Client Referral">Client Referral</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label className="srv-form-full">
+                Tell us about the project
+                <textarea
+                  name="message"
+                  rows="4"
+                  placeholder="Share your goals, target launch window, or current website/campaign links."
+                  required
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="btn btn-primary srv-form-full"
+                disabled={formLoading}
+              >
+                {formLoading ? 'Sending your brief...' : 'Talk to our team'}
+                {!formLoading && <ArrowRight size={17} />}
+              </button>
+
+              {formStatus.message && (
+                <div className={`srv-form-status srv-form-full ${formStatus.type}`}>
+                  {formStatus.message}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
