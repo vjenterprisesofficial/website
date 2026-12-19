@@ -175,14 +175,15 @@ for (const post of blogPosts) {
 
   // JSON-LD Blog Schema
   const fullImageUrl = post.image.startsWith('http') ? post.image : `${DOMAIN}${post.image}`;
-  const postSchema = {
+  const publishIso = post.isoDate || "2026-07-08T10:00:00+05:30";
+  const blogPostingSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": post.title,
     "description": postDesc,
     "image": [fullImageUrl],
-    "datePublished": "2026-07-08T10:00:00+05:30",
-    "dateModified": "2026-07-08T10:00:00+05:30",
+    "datePublished": publishIso,
+    "dateModified": publishIso,
     "author": {
       "@type": "Person",
       "name": post.author
@@ -200,6 +201,35 @@ for (const post of blogPosts) {
       "@id": `${DOMAIN}/${routePath}/`
     }
   };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `${DOMAIN}/` },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${DOMAIN}/blog/` },
+      { "@type": "ListItem", "position": 3, "name": post.title, "item": `${DOMAIN}/${routePath}/` }
+    ]
+  };
+
+  const postSchema = post.faqs?.length
+    ? [
+        blogPostingSchema,
+        breadcrumbSchema,
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": post.faqs.map((faq) => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": faq.answer
+            }
+          }))
+        }
+      ]
+    : [blogPostingSchema, breadcrumbSchema];
 
   const seoHtml = generateSeoHtml(postTitle, postDesc, routePath, {
     type: 'article',

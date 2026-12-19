@@ -256,3 +256,60 @@
 .back-to-blog-btn:hover {
   color: var(--accent);
 }
+
+/* Inline CTA, Supporting Sources & Blog FAQs */
+.blog-inline-cta {
+  margin: 40px 0;
+  padding: 28px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #ffffff 0%, #fff4d9 100%);
+  box-shadow: var(--shadow);
+}
+
+.blog-inline-cta h3 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+}
+
+.blog-inline-cta p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.blog-inline-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.blog-sources a {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-faq-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.blog-faq-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 16px 20px;
+}
+
+.blog-faq-item summary {
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.blog-faq-item p {
+  margin: 12px 0 0;
+  color: var(--muted);
+}

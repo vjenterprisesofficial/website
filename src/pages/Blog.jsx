@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO.jsx';
@@ -9,7 +9,23 @@ import '../styles/blog.css';
 
 const baseUrl = import.meta.env.BASE_URL;
 
+const getPostTimestamp = (post) => {
+  const parsed = Date.parse(post.isoDate || post.date || '');
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
 export default function Blog() {
+  const sortedPosts = useMemo(
+    () =>
+      blogPosts
+        .map((post, index) => ({ post, index }))
+        .sort((a, b) => {
+          const timeDiff = getPostTimestamp(b.post) - getPostTimestamp(a.post);
+          return timeDiff !== 0 ? timeDiff : b.index - a.index;
+        })
+        .map(({ post }) => post),
+    []
+  );
   return (
     <>
       <SEO
@@ -37,7 +53,7 @@ export default function Blog() {
           />
 
           <div className="blog-grid">
-            {blogPosts.map((post) => {
+            {sortedPosts.map((post) => {
               const imageSrc = post.image.startsWith('http') ? post.image : `${baseUrl}${post.image.replace(/^\//, '')}`;
               return (
                 <article key={post.slug} className="blog-card">
@@ -45,7 +61,8 @@ export default function Blog() {
                     <img
                       className="blog-card-image"
                       src={imageSrc}
-                      alt={post.title}
+                      alt={post.imageAlt || post.title}
+                      title={post.imageTitle || post.title}
                       loading="lazy"
                     />
                   </div>
