@@ -45,7 +45,8 @@ export default function Blog() {
                     <img
                       className="blog-card-image"
                       src={imageSrc}
-                      alt={post.title}
+                      alt={post.imageAlt || post.title}
+                      title={post.imageTitle || post.title}
                       loading="lazy"
                     />
                   </div>

@@ -19,18 +19,19 @@ export default function BlogPost() {
   }
 
   const imageSrc = post.image.startsWith('http') ? post.image : `${baseUrl}${post.image.replace(/^\//, '')}`;
-  const canonicalUrl = `${company.domain}/blog/${post.slug}`;
+  const canonicalUrl = `${company.domain}/blog/${post.slug}/`;
   const fullImageUrl = post.image.startsWith('http') ? post.image : `${company.domain}${post.image}`;
+  const publishIso = post.isoDate || '2026-07-08T10:00:00+05:30';
 
   // Structured Data Schema for Search Engines (JSON-LD)
-  const schema = {
+  const blogSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": post.title,
     "description": post.metaDescription,
     "image": [fullImageUrl],
-    "datePublished": "2026-07-08T10:00:00+05:30",
-    "dateModified": "2026-07-08T10:00:00+05:30",
+    "datePublished": publishIso,
+    "dateModified": publishIso,
     "author": {
       "@type": "Person",
       "name": post.author
@@ -48,6 +49,35 @@ export default function BlogPost() {
       "@id": canonicalUrl
     }
   };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `${company.domain}/` },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${company.domain}/blog/` },
+      { "@type": "ListItem", "position": 3, "name": post.title, "item": canonicalUrl }
+    ]
+  };
+
+  const schema = post.faqs?.length
+    ? [
+        blogSchema,
+        breadcrumbSchema,
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": post.faqs.map((faq) => ({
+            "@type": "Question",
+            "name": faq.question,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": faq.answer
+            }
+          }))
+        }
+      ]
+    : [blogSchema, breadcrumbSchema];
 
   // Helper function to format list items (bold text before colon)
   const formatItemText = (text) => {
@@ -93,7 +123,8 @@ export default function BlogPost() {
           <img
             className="blog-post-hero-image"
             src={imageSrc}
-            alt={post.title}
+            alt={post.imageAlt || post.title}
+            title={post.imageTitle || post.title}
           />
 
           <div className="blog-post-content">
@@ -125,10 +156,57 @@ export default function BlogPost() {
                       ))}
                     </ul>
                   );
+                case 'cta':
+                  return (
+                    <div key={index} className="blog-inline-cta">
+                      <h3>{block.title}</h3>
+                      <p>{block.text}</p>
+                      <div className="blog-inline-cta-actions">
+                        {block.links?.map((link) => (
+                          <Link
+                            key={link.to}
+                            to={link.to}
+                            className={`btn ${link.variant === 'primary' ? 'btn-primary' : 'btn-secondary'}`}
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                case 'sources':
+                  return (
+                    <section key={index} className="blog-sources" aria-label={block.title || 'Supporting Sources'}>
+                      <h2>{block.title || 'Supporting Sources'}</h2>
+                      <ul>
+                        {block.items?.map((item) => (
+                          <li key={item.href}>
+                            <a href={item.href} target="_blank" rel="noopener noreferrer">
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
                 default:
                   return null;
               }
             })}
+
+            {post.faqs?.length > 0 && (
+              <section className="blog-faq" aria-label="Frequently Asked Questions">
+                <h2>Frequently Asked Questions</h2>
+                <div className="blog-faq-list">
+                  {post.faqs.map((faq) => (
+                    <details key={faq.question} className="blog-faq-item">
+                      <summary>{faq.question}</summary>
+                      <p>{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
           <footer className="blog-post-footer">
