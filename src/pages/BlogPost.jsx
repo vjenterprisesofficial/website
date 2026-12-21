@@ -97,7 +97,7 @@ export default function BlogPost() {
   return (
     <>
       <SEO
-        title={post.title}
+        title={post.seoTitle || post.title}
         description={post.metaDescription}
         path={`/blog/${post.slug}`}
         image={post.image}
@@ -155,6 +155,38 @@ export default function BlogPost() {
                         <li key={i}>{formatItemText(item)}</li>
                       ))}
                     </ul>
+                  );
+                case 'table':
+                  return (
+                    <div key={index} className="blog-table-wrap">
+                      <table className="blog-table">
+                        {block.headers?.length > 0 && (
+                          <thead>
+                            <tr>
+                              {block.headers.map((header) => (
+                                <th key={header}>{header}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                        )}
+                        <tbody>
+                          {block.rows?.map((row, rowIdx) => (
+                            <tr key={rowIdx}>
+                              {row.map((cell, cellIdx) => (
+                                <td key={cellIdx}>{cell}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                case 'related':
+                  return (
+                    <div key={index} className="blog-related-callout">
+                      <span>{block.label || 'Related Guide:'}</span>{' '}
+                      <Link to={block.to}>{block.linkText}</Link>
+                    </div>
                   );
                 case 'cta':
                   return (

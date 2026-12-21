@@ -170,7 +170,7 @@ for (const post of blogPosts) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
 
-  const postTitle = `${post.title} | VJ Enterprises Digital Solutions`;
+  const postTitle = `${post.seoTitle || post.title} | VJ Enterprises Digital Solutions`;
   const postDesc = post.metaDescription || post.excerpt;
 
   // JSON-LD Blog Schema
