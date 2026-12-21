@@ -15,7 +15,7 @@ const setMeta = (selector, attributes) => {
 
 export default function SEO({ title, description, path = '/', image = '/vj-enterprises-logo.png', schema }) {
   useEffect(() => {
-    const fullTitle = title.includes(company.name) ? title : `${title} | ${company.name}`;
+    const fullTitle = title.includes(company.shortName) ? title : `${title} | ${company.name}`;
     const normalizedPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
     const canonicalUrl = `${company.domain}${normalizedPath}`;
     const imageUrl = image.startsWith('http') ? image : `${company.domain}${image}`;
