@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO.jsx';
@@ -10,82 +11,134 @@ import FAQ from '../components/FAQ.jsx';
 import TestimonialCarousel from '../components/TestimonialCarousel.jsx';
 import Newsletter from '../components/Newsletter.jsx';
 import { organizationSchema, websiteSchema } from '../assets/structuredData.js';
-import { portfolio, processSteps, serviceHighlights, services, statCards, whyChooseUs } from '../assets/siteData.js';
+import {
+  company,
+  homeHeroPillars,
+  homeServices,
+  homeWhyChooseUs,
+  portfolio,
+  processSteps,
+  serviceHighlights,
+} from '../assets/siteData.js';
+import { blogPosts } from '../assets/blogData.js';
+
+const baseUrl = import.meta.env.BASE_URL;
+
+const resolveAsset = (path) =>
+  path.startsWith('http') ? path : `${baseUrl}${path.replace(/^\//, '')}`;
+
+const getPostTimestamp = (post) => {
+  const parsed = Date.parse(post.isoDate || post.date || '');
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
 
 export default function Home() {
-  const homeSchema = [organizationSchema, websiteSchema];
+  const homeSchema = useMemo(() => [organizationSchema, websiteSchema], []);
+
+  const recentArticles = useMemo(
+    () =>
+      blogPosts
+        .map((post, index) => ({ post, index }))
+        .sort((a, b) => {
+          const diff = getPostTimestamp(b.post) - getPostTimestamp(a.post);
+          return diff !== 0 ? diff : b.index - a.index;
+        })
+        .slice(0, 3)
+        .map(({ post }) => post),
+    []
+  );
 
   return (
     <>
       <SEO
-        title="IT Services & Digital Marketing Agency"
-        description="VJ Enterprises Digital Solutions creates premium websites, web apps, SEO, ads, social media, branding, video editing, and technical consulting solutions."
+        title="Digital Marketing & Web Development | VJ Enterprises"
+        description="Grow your business with VJ Enterprises Digital Solutions. Explore web development, digital marketing, SEO, social media management, and digital solutions."
         path="/"
         schema={homeSchema}
       />
 
+      {/* Hero Section */}
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">IT Services and Digital Marketing Agency</p>
-            <h1>Premium digital solutions for brands that want to grow with confidence.</h1>
+            <p className="eyebrow">Web Development &amp; Digital Marketing Agency</p>
+            <h1>Digital Marketing &amp; Web Development Solutions for Growing Businesses</h1>
             <p>
-              VJ Enterprises Digital Solutions builds fast websites, useful web apps, conversion-focused campaigns, and polished brand content for modern businesses.
+              Build a stronger online presence with VJ Enterprises Digital Solutions. We help businesses grow through professional websites, digital marketing, social media management, and practical digital strategies.
             </p>
             <div className="hero-actions">
               <Link className="btn btn-primary" to="/contact">
-                Get Free Consultation <ArrowRight size={18} />
+                Get a Free Consultation <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link className="btn btn-secondary" to="/portfolio">View Work</Link>
+              <Link className="btn btn-secondary" to="/services">
+                Explore Our Services
+              </Link>
             </div>
-            <div className="stats-row">
-              {statCards.map((stat) => (
-                <div key={stat.label}>
-                  <strong>{stat.value}</strong>
-                  <span>{stat.label}</span>
+            <div className="stats-row" aria-label="Core service areas">
+              {homeHeroPillars.map((pillar) => (
+                <div key={pillar.title}>
+                  <strong>{pillar.title}</strong>
+                  <span>{pillar.detail}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="hero-visual" aria-label="Digital agency dashboard preview">
-            <div className="dashboard-card top">
-              <span>Growth Pipeline</span>
-              <strong>+48%</strong>
+          <aside className="hero-visual" aria-label="How VJ Enterprises Digital Solutions delivers projects">
+            <div className="hero-visual-head">
+              <span className="eyebrow">Our Delivery Process</span>
+              <span className="hero-location">{company.address}</span>
             </div>
             <div className="orbital-panel">
-              {processSteps.map((step) => {
+              {processSteps.map((step, index) => {
                 const Icon = step.icon;
                 return (
                   <div key={step.title} className="orbit-item">
-                    <Icon size={22} />
-                    <span>{step.title}</span>
+                    <div className="orbit-icon" aria-hidden="true">
+                      <Icon size={20} />
+                    </div>
+                    <div>
+                      <strong>
+                        {String(index + 1).padStart(2, '0')}. {step.title}
+                      </strong>
+                      <p>{step.detail}</p>
+                    </div>
                   </div>
                 );
               })}
             </div>
-            <div className="dashboard-card bottom">
-              <span>Campaign Health</span>
-              <div className="meter"><i /></div>
+            <div className="hero-visual-foot">
+              <Link className="text-link" to="/services">
+                Compare service capabilities <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
+      {/* Company Introduction & Internal Links */}
       <section className="section intro-section">
         <div className="container two-column">
           <div>
-            <p className="eyebrow">Company Introduction</p>
-            <h2>One partner for technology, marketing, and creative execution.</h2>
+            <p className="eyebrow">Who We Are</p>
+            <h2>One partner for websites, search visibility, and digital marketing.</h2>
+            <p className="intro-links-copy">
+              Learn more <Link className="inline-link" to="/about">about our agency and team</Link>, explore our{' '}
+              <Link className="inline-link" to="/services">digital marketing and web development services</Link>, read our{' '}
+              <Link className="inline-link" to="/blog/choosing-the-right-wordpress-development-agency">
+                WordPress development guide
+              </Link>
+              , or review our <Link className="inline-link" to="/portfolio">completed client work</Link>.
+            </p>
           </div>
           <div className="rich-text">
             <p>
-              We help businesses replace scattered digital work with a joined-up system: a strong website, clear messaging, reliable campaign channels, and practical technical guidance.
+              We help businesses replace scattered digital work with a connected system: a fast, responsive website, clear messaging, search-ready structure, and reliable marketing channels.
             </p>
             <div className="mini-grid">
               {serviceHighlights.map((item) => (
                 <article key={item.title}>
-                  <CheckCircle2 size={19} />
+                  <CheckCircle2 size={19} aria-hidden="true" />
                   <h3>{item.title}</h3>
                   <p>{item.detail}</p>
                 </article>
@@ -95,83 +148,169 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section alt">
+      {/* Services Overview */}
+      <section className="section alt" aria-labelledby="home-services-title">
         <div className="container">
           <SectionHeader
-            eyebrow="Services Overview"
-            title="Digital capabilities for launch, scale, and optimization"
-            description="From websites and web apps to SEO, paid ads, social media, video, branding, and consulting."
+            id="home-services-title"
+            eyebrow="Services"
+            title="Our Digital Solutions for Business Growth"
+            description="Website development, WordPress builds, SEO, social media marketing, digital marketing, and branding designed for measurable business outcomes."
             align="center"
           />
           <div className="card-grid services-preview">
-            {services.slice(0, 6).map((service) => <ServiceCard key={service.slug} service={service} />)}
+            {homeServices.map((service) => (
+              <ServiceCard key={service.slug} service={service} />
+            ))}
+          </div>
+          <div className="section-footer-cta">
+            <Link className="btn btn-secondary" to="/services">
+              Explore All Digital Services <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="section">
+      {/* Why Choose Us */}
+      <section className="section" aria-labelledby="home-why-title">
         <div className="container">
           <SectionHeader
+            id="home-why-title"
             eyebrow="Why Choose Us"
-            title="Built like a technology team, tuned like a growth team"
-            description="We care about performance, design quality, messaging, and measurable business value."
+            title="Why Choose VJ Enterprises Digital Solutions?"
+            description="Practical strategy, custom execution, and dependable collaboration built around how growing businesses operate."
             align="center"
           />
-          <div className="feature-grid">
-            {whyChooseUs.map((item) => {
+          <div className="feature-grid why-grid">
+            {homeWhyChooseUs.map((item) => {
               const Icon = item.icon;
               return (
-                <article key={item.title} className="feature-card reveal">
-                  <Icon size={25} />
+                <article key={item.title} className="feature-card">
+                  <div className="icon-wrap" aria-hidden="true">
+                    <Icon size={23} />
+                  </div>
                   <h3>{item.title}</h3>
                   <p>{item.detail}</p>
                 </article>
               );
             })}
           </div>
+          <div className="section-footer-cta">
+            <Link className="text-link" to="/about">
+              Learn more about our values and team <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="section alt">
+      {/* Verified Client Testimonials */}
+      <section className="section alt" aria-labelledby="home-testimonials-title">
         <div className="container">
           <SectionHeader
-            eyebrow="Client Testimonials"
-            title="Clear communication, practical delivery, stronger digital outcomes"
+            id="home-testimonials-title"
+            eyebrow="Client Feedback"
+            title="What clients say about working with our team"
             align="center"
           />
           <TestimonialCarousel />
         </div>
       </section>
 
-      <section className="section">
+      {/* Portfolio Preview */}
+      <section className="section" aria-labelledby="home-portfolio-title">
         <div className="container">
           <SectionHeader
-            eyebrow="Portfolio Preview"
-            title="Recent project directions"
-            description="Representative work across websites, apps, SEO, marketing, branding, and video."
+            id="home-portfolio-title"
+            eyebrow="Portfolio"
+            title="Selected websites and digital marketing work"
+            description="Real websites, custom portals, and lead generation campaigns delivered for associations and businesses."
             align="center"
           />
           <div className="portfolio-grid">
-            {portfolio.slice(0, 3).map((project) => <PortfolioCard key={project.title} project={project} />)}
+            {portfolio.slice(0, 3).map((project) => (
+              <PortfolioCard key={project.title} project={project} />
+            ))}
+          </div>
+          <div className="section-footer-cta">
+            <Link className="btn btn-secondary" to="/portfolio">
+              View All Portfolio Projects <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
 
+      {/* Latest Blog Articles */}
+      <section className="section alt" aria-labelledby="home-blog-title">
+        <div className="container">
+          <SectionHeader
+            id="home-blog-title"
+            eyebrow="Latest Articles"
+            title="Practical insights on websites, SEO, and digital growth"
+            description="Guides written for entrepreneurs, startups, and growing businesses preparing for 2027."
+            align="center"
+          />
+          <div className="home-blog-grid">
+            {recentArticles.map((post) => (
+              <article key={post.slug} className="home-blog-card">
+                <div className="home-blog-thumb">
+                  <img
+                    src={resolveAsset(post.image)}
+                    alt={post.imageAlt || post.title}
+                    title={post.imageTitle || post.title}
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="home-blog-body">
+                  <div className="home-blog-meta">
+                    <span className="tag">{post.category}</span>
+                    <time dateTime={post.isoDate || post.date}>{post.date}</time>
+                  </div>
+                  <h3>
+                    <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                  </h3>
+                  <p>{post.excerpt}</p>
+                  <Link className="text-link" to={`/blog/${post.slug}`}>
+                    Read More
+                    <span className="sr-only"> about {post.title}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="section-footer-cta">
+            <Link className="btn btn-secondary" to="/blog">
+              View All Articles <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Conversion CTA */}
       <CTA />
 
-      <section className="section contact-preview">
+      {/* Contact Form Preview */}
+      <section className="section contact-preview" aria-labelledby="home-contact-title">
         <div className="container two-column">
           <div>
-            <p className="eyebrow">Contact Form</p>
-            <h2>Tell us what you want to build, improve, or promote.</h2>
-            <p>Use the Web3Forms-powered lead form and we will respond with the next practical step.</p>
+            <p className="eyebrow">Start a Project</p>
+            <h2 id="home-contact-title">Tell us what you want to build, improve, or promote.</h2>
+            <p>
+              Share your website, WordPress, SEO, or digital marketing requirements and our team will follow up with practical next steps—or visit our{' '}
+              <Link className="inline-link" to="/contact">full contact page</Link>.
+            </p>
           </div>
           <ContactForm compact />
         </div>
       </section>
 
       <FAQ />
-      <div className="container"><Newsletter /></div>
+      <div className="container">
+        <Newsletter />
+      </div>
     </>
   );
 }

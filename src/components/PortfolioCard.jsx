@@ -1,17 +1,35 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+
+const baseUrl = import.meta.env.BASE_URL;
+
 export default function PortfolioCard({ project }) {
+  const imageSrc = project.image
+    ? project.image.startsWith('http')
+      ? project.image
+      : `${baseUrl}${project.image.replace(/^\//, '')}`
+    : '';
+
   return (
-    <article className="portfolio-card reveal">
+    <article className="portfolio-card">
       <div className="project-visual" style={{ '--project-accent': project.accent }}>
-        <div className="browser-bar"><span /><span /><span /></div>
-        {project.image ? (
-          <img 
-            className="project-screenshot" 
-            src={project.image} 
-            alt={`${project.title} screenshot`} 
-            loading="lazy" 
+        <div className="browser-bar" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        {imageSrc ? (
+          <img
+            className="project-screenshot"
+            src={imageSrc}
+            alt={`${project.title} — ${project.category} project preview`}
+            width="640"
+            height="360"
+            loading="lazy"
+            decoding="async"
           />
         ) : (
-          <div className="project-lines">
+          <div className="project-lines" aria-hidden="true">
             <span />
             <span />
             <span />
@@ -23,7 +41,26 @@ export default function PortfolioCard({ project }) {
         <h3>{project.title}</h3>
         <p>{project.description}</p>
         <div className="tech-list">
-          {project.tech.map((item) => <span key={item}>{item}</span>)}
+          {project.tech.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
+        <div className="portfolio-links">
+          {project.url && (
+            <a
+              className="text-link"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit Website <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          )}
+          <Link className="text-link" to="/portfolio">
+            View Project Details
+            <span className="sr-only"> for {project.title}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </article>

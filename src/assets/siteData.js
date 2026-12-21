@@ -149,6 +149,141 @@ export const services = [
   },
 ];
 
+export const homeServices = [
+  {
+    title: "Website Development",
+    slug: "website-development",
+    icon: Globe2,
+    description:
+      "Fast, mobile-responsive websites engineered for clarity, search visibility, and lead generation.",
+    benefits: [
+      "Mobile-first responsive layout",
+      "SEO-friendly page structure",
+      "Clear conversion paths",
+    ],
+    cta: "Learn More",
+    to: "/services",
+  },
+  {
+    title: "Digital Marketing",
+    slug: "digital-marketing",
+    icon: Megaphone,
+    description:
+      "Goal-driven campaigns combining search, paid ads, and funnel tracking to generate qualified enquiries.",
+    benefits: [
+      "Targeted campaign planning",
+      "Google Ads & Meta Ads alignment",
+      "Transparent enquiry reporting",
+    ],
+    cta: "Learn More",
+    to: "/services",
+  },
+  {
+    title: "Social Media Marketing",
+    slug: "social-media-marketing",
+    icon: MessageCircle,
+    description:
+      "Consistent content calendars, reels, and brand storytelling that build audience trust across social channels.",
+    benefits: [
+      "Planned content calendars",
+      "Brand-aligned visual hooks",
+      "Active community engagement",
+    ],
+    cta: "Learn More",
+    to: "/services",
+  },
+  {
+    title: "Search Engine Optimization",
+    slug: "seo-services",
+    icon: Search,
+    description:
+      "Technical SEO, on-page structure, and local search optimization to help customers find your business on Google.",
+    benefits: [
+      "Technical & on-page audits",
+      "Keyword & content alignment",
+      "Local & organic search readiness",
+    ],
+    cta: "Learn More",
+    to: "/services",
+  },
+  {
+    title: "WordPress Development",
+    slug: "wordpress-development",
+    icon: Code2,
+    description:
+      "Custom WordPress websites, business portals, and WooCommerce builds without bloated template debt.",
+    benefits: [
+      "Custom themes & clean plugins",
+      "Fast Core Web Vitals focus",
+      "Easy content management",
+    ],
+    cta: "Learn More",
+    to: "/blog/choosing-the-right-wordpress-development-agency",
+  },
+  {
+    title: "Digital Branding",
+    slug: "branding-and-design",
+    icon: PenTool,
+    description:
+      "Cohesive visual identity, design systems, and marketing creatives that make your business recognizable and credible.",
+    benefits: [
+      "Consistent visual identity",
+      "High-clarity UI & campaign assets",
+      "Reusable brand design systems",
+    ],
+    cta: "Learn More",
+    to: "/services",
+  },
+];
+
+export const homeWhyChooseUs = [
+  {
+    icon: Target,
+    title: "Business-focused digital strategies",
+    detail:
+      "Every website, campaign, and content plan starts with your business objectives and buyer journey.",
+  },
+  {
+    icon: Brush,
+    title: "Customized solutions",
+    detail:
+      "We tailor design, development, and marketing workflows around your specific operations rather than one-size templates.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Professional communication",
+    detail:
+      "Clear scopes, direct collaboration with the delivery team, and straightforward milestone updates.",
+  },
+  {
+    icon: Code2,
+    title: "Practical technology solutions",
+    detail:
+      "Clean, maintainable React and WordPress builds designed for speed, security, and everyday reliability.",
+  },
+  {
+    icon: Users,
+    title: "Support for growing businesses",
+    detail:
+      "From initial website launch to ongoing SEO and campaign optimization, we stay aligned as your business scales.",
+  },
+];
+
+export const homeHeroPillars = [
+  {
+    title: "Websites & WordPress",
+    detail: "Fast, responsive builds",
+  },
+  {
+    title: "SEO & Digital Marketing",
+    detail: "Search & lead funnels",
+  },
+  {
+    title: "Social Media & Branding",
+    detail: "Consistent brand trust",
+  },
+];
+
 export const serviceHighlights = [
   {
     title: "Discovery",
@@ -252,7 +387,7 @@ export const testimonials = [
   },
   {
     name: "R P Sharma",
-    role: "Presdient, Karate Bharat",
+    role: "President, Karate Bharat",
     rating: 5,
     quote:
       "The custom sports registry database and web portal developed by their team has streamlined our entire athlete registration process and tournament records. The system is extremely fast and robust.",
