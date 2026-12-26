@@ -2,6 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { blogPosts } from '../src/assets/blogData.js';
+import {
+  WHOIS_CANONICAL_URL,
+  WHOIS_FAQS,
+  WHOIS_SEO,
+  buildWhoisSchemas,
+} from '../src/assets/whoisSeoData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -91,13 +97,36 @@ const staticRoutes = [
     path: 'blog',
     title: 'Blog & Insights | VJ Enterprises Digital Solutions',
     description: 'Stay updated with the latest digital trends, technical insights, custom WordPress engineering tips, and business growth strategies from VJ Enterprises Digital Solutions.'
+  },
+  {
+    path: 'tools/whois-lookup',
+    title: WHOIS_SEO.title,
+    description: WHOIS_SEO.description,
+    canonical: WHOIS_CANONICAL_URL,
+    image: WHOIS_SEO.image,
+    imageAlt: WHOIS_SEO.imageAlt,
+    keywords: WHOIS_SEO.keywords,
+    changefreq: 'weekly',
+    priority: '0.9',
+    schema: buildWhoisSchemas(),
+    noscript: `
+      <noscript>
+        <section style="max-width:860px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
+          <h1>WHOIS Lookup – Free Domain Information</h1>
+          <p>${WHOIS_SEO.description}</p>
+          <p>This interactive lookup tool uses official ICANN/IANA RDAP services, Google Public DNS, public IP/ASN lookup, and live SSL certificate inspection directly in your browser. Please enable JavaScript to perform live domain lookups.</p>
+          <h2>Frequently Asked Questions</h2>
+          ${WHOIS_FAQS.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join('\n          ')}
+          <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/services/">Services</a> | <a href="${DOMAIN}/privacy-policy/">Privacy Policy</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
+        </section>
+      </noscript>`
   }
 ];
 
 // Helper to inject SEO tags into HTML template
 function generateSeoHtml(title, description, routePath, options = {}) {
   let html = baseHtml;
-  const canonicalUrl = routePath === '' ? `${DOMAIN}/` : `${DOMAIN}/${routePath}/`;
+  const canonicalUrl = options.canonical || (routePath === '' ? `${DOMAIN}/` : `${DOMAIN}/${routePath}/`);
   const imageUrl = options.image 
     ? (options.image.startsWith('http') ? options.image : `${DOMAIN}${options.image}`)
     : `${DOMAIN}/vj-enterprises-logo.png`;
@@ -123,15 +152,22 @@ function generateSeoHtml(title, description, routePath, options = {}) {
   // 3. Construct other meta tags
   let extraMeta = `
   <link rel="canonical" href="${canonicalUrl}" />
+  <link rel="alternate" hreflang="en-IN" href="${canonicalUrl}" />
+  <link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta property="og:site_name" content="VJ Enterprises Digital Solutions" />
+  <meta property="og:locale" content="en_IN" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
   <meta property="og:type" content="${options.type || 'website'}" />
   <meta property="og:url" content="${canonicalUrl}" />
   <meta property="og:image" content="${imageUrl}" />
+  ${options.imageAlt ? `<meta property="og:image:alt" content="${options.imageAlt}" />` : ''}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
   <meta name="twitter:description" content="${description}" />
   <meta name="twitter:image" content="${imageUrl}" />
+  ${options.imageAlt ? `<meta name="twitter:image:alt" content="${options.imageAlt}" />` : ''}
   `;
 
   if (options.keywords && options.keywords.length > 0) {
@@ -143,6 +179,9 @@ function generateSeoHtml(title, description, routePath, options = {}) {
   }
 
   html = html.replace('</head>', `${extraMeta}\n</head>`);
+  if (options.noscript) {
+    html = html.replace('</body>', `${options.noscript}\n</body>`);
+  }
   return html;
 }
 
@@ -155,8 +194,12 @@ for (const route of staticRoutes) {
     fs.mkdirSync(dirPath, { recursive: true });
   }
   const seoHtml = generateSeoHtml(route.title, route.description, route.path, {
+    canonical: route.canonical,
+    image: route.image,
+    imageAlt: route.imageAlt,
     keywords: route.keywords,
-    schema: route.schema
+    schema: route.schema,
+    noscript: route.noscript
   });
   fs.writeFileSync(path.join(dirPath, 'index.html'), seoHtml, 'utf-8');
   console.log(`- Generated static route: /${route.path}`);
@@ -244,20 +287,25 @@ for (const post of blogPosts) {
 
 // Update sitemap.xml
 console.log('Generating dynamic sitemap.xml...');
+const buildDate = new Date().toISOString().split('T')[0];
 let sitemapUrls = [
   ...staticRoutes.map(r => ({
-    loc: r.path === '' ? `${DOMAIN}/` : `${DOMAIN}/${r.path}/`,
-    priority: r.path === '' ? '1.0' : (r.path === 'services' ? '0.9' : '0.8')
+    loc: r.canonical || (r.path === '' ? `${DOMAIN}/` : `${DOMAIN}/${r.path}/`),
+    lastmod: buildDate,
+    changefreq: r.changefreq || (r.path === '' ? 'weekly' : 'monthly'),
+    priority: r.priority || (r.path === '' ? '1.0' : (r.path === 'services' ? '0.9' : '0.8'))
   })),
   ...blogPosts.map(p => ({
     loc: `${DOMAIN}/blog/${p.slug}/`,
+    lastmod: (p.isoDate || buildDate).split('T')[0],
+    changefreq: 'monthly',
     priority: '0.8'
   }))
 ];
 
 const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapUrls.map(u => `  <url><loc>${u.loc}</loc><priority>${u.priority}</priority></url>`).join('\n')}
+${sitemapUrls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}
 </urlset>
 `;
 

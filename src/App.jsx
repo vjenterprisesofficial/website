@@ -12,6 +12,7 @@ import NotFound from './pages/NotFound.jsx';
 import SummerInternship from './pages/SummerInternship.jsx';
 import Blog from './pages/Blog.jsx';
 import BlogPost from './pages/BlogPost.jsx';
+import WhoisLookup from './pages/WhoisLookup.jsx';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/summer-internship" element={<SummerInternship />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/tools/whois-lookup" element={<WhoisLookup />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

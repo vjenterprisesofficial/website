@@ -1,18 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
-import { company, navLinks } from '../assets/siteData.js';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { navLinks, toolsMenu } from '../assets/siteData.js';
 
 const baseUrl = import.meta.env.BASE_URL;
 
 export default function Navbar({ onGetProposalClick }) {
   const [open, setOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const location = useLocation();
+  const isToolsActive = location.pathname.startsWith('/tools');
 
   useEffect(() => {
     setOpen(false);
+    setToolsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setToolsOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setToolsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return (
     <header className="site-header">
@@ -35,6 +58,42 @@ export default function Navbar({ onGetProposalClick }) {
               {link.label}
             </NavLink>
           ))}
+
+          <div
+            className={`nav-dropdown ${toolsOpen ? 'is-open' : ''}`}
+            ref={dropdownRef}
+            onMouseEnter={() => {
+              if (window.innerWidth > 900) setToolsOpen(true);
+            }}
+            onMouseLeave={() => {
+              if (window.innerWidth > 900) setToolsOpen(false);
+            }}
+          >
+            <button
+              type="button"
+              className={`nav-link nav-dropdown-trigger ${isToolsActive ? 'active' : ''}`}
+              aria-haspopup="true"
+              aria-expanded={toolsOpen}
+              onClick={() => setToolsOpen((value) => !value)}
+            >
+              <span>{toolsMenu.label}</span>
+              <ChevronDown size={15} className={`nav-dropdown-chevron ${toolsOpen ? 'is-rotated' : ''}`} aria-hidden="true" />
+            </button>
+
+            <div className="nav-dropdown-menu" role="menu" aria-label={`${toolsMenu.label} submenu`}>
+              {toolsMenu.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  role="menuitem"
+                  className="nav-dropdown-item"
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+
           <button 
             type="button" 
             className="btn btn-small btn-primary" 
