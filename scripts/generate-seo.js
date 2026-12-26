@@ -28,8 +28,46 @@ const baseHtml = fs.readFileSync(BASE_HTML_PATH, 'utf-8');
 const staticRoutes = [
   {
     path: '',
-    title: 'VJ Enterprises Digital Solutions | IT Services & Digital Marketing Agency',
-    description: 'VJ Enterprises Digital Solutions builds premium websites, web applications, SEO, ads, social media, branding, video editing, and technical consulting solutions.'
+    title: 'Digital Marketing & Web Development | VJ Enterprises',
+    description: 'Grow your business with VJ Enterprises Digital Solutions. Explore web development, digital marketing, SEO, social media management, and digital solutions.',
+    keywords: [
+      'digital marketing',
+      'web development',
+      'SEO services',
+      'social media marketing',
+      'WordPress development',
+      'digital branding',
+      'VJ Enterprises Digital Solutions'
+    ],
+    schema: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ProfessionalService',
+        name: 'VJ Enterprises Digital Solutions',
+        url: `${DOMAIN}/`,
+        logo: `${DOMAIN}/vj-enterprises-logo.png`,
+        email: 'contact@vjenterprisesdigitalsolutions.com',
+        telephone: '+91 7447411269',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Kanpur',
+          addressRegion: 'Uttar Pradesh',
+          addressCountry: 'India'
+        },
+        sameAs: [
+          'https://www.linkedin.com/company/vjenterpri1',
+          'https://www.instagram.com/vjenterpri1',
+          'https://www.facebook.com/vjenterpri1'
+        ],
+        areaServed: ['India', 'Global']
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'VJ Enterprises Digital Solutions',
+        url: `${DOMAIN}/`
+      }
+    ]
   },
   {
     path: 'about',

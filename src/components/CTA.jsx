@@ -1,16 +1,21 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
-export default function CTA() {
+export default function CTA({
+  heading = 'Ready to Grow Your Business Online?',
+  description = "Let's discuss how the right digital solutions can support your business goals.",
+  ctaLabel = "Let's Talk About Your Project",
+  to = '/contact',
+}) {
   return (
     <section className="cta-band">
       <div className="container cta-inner">
         <div>
-          <h2>Ready to turn your digital presence into a growth channel?</h2>
-          <p>Get a practical roadmap for your website, SEO, ads, content, and conversion flow.</p>
+          <h2>{heading}</h2>
+          <p>{description}</p>
         </div>
-        <Link className="btn btn-light" to="/contact">
-          Request a Free Consultation <ArrowRight size={18} />
+        <Link className="btn btn-light" to={to}>
+          {ctaLabel} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
     </section>
