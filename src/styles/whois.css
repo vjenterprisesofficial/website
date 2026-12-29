@@ -1,0 +1,682 @@
+/* WHOIS Lookup Tool – Matches VJ Enterprises Digital Solutions Brand System */
+
+.whois-hero {
+  padding: 56px 0 54px;
+}
+
+.whois-breadcrumb {
+  margin-bottom: 14px;
+}
+
+.whois-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.whois-breadcrumb a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.whois-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.whois-hero-inner {
+  max-width: 820px;
+  text-align: center;
+}
+
+.whois-hero-inner .eyebrow {
+  margin-inline: auto;
+  margin-bottom: 10px;
+}
+
+.whois-hero-inner h1 {
+  margin-inline: auto;
+}
+
+.whois-hero-desc {
+  margin: 16px auto 28px;
+  color: var(--muted);
+  max-width: 680px;
+  font-size: 1.02rem;
+}
+
+.whois-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  margin-inline: auto;
+  max-width: 720px;
+}
+
+.whois-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.whois-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.whois-input-group input {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 10px 14px 10px 42px;
+  color: var(--text);
+  background: transparent;
+  outline: none;
+  font-size: 0.98rem;
+}
+
+.whois-input-group input:focus {
+  background: rgba(255, 240, 204, 0.28);
+}
+
+.whois-submit-btn {
+  min-height: 48px;
+  padding-inline: 22px;
+  white-space: nowrap;
+}
+
+.whois-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.whois-hero-badges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.whois-hero-badges svg {
+  color: var(--accent);
+}
+
+.whois-section {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.whois-section .section-header:not(.center) p {
+  max-width: none;
+}
+
+/* Alerts */
+.whois-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  text-align: left;
+  margin-top: 14px;
+}
+
+.whois-alert svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.whois-alert-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.whois-alert-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.whois-alert-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.whois-alert-success {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.whois-compact-alert {
+  margin-top: 16px;
+  font-size: 0.85rem;
+}
+
+.whois-notice-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.whois-notice-list li + li {
+  margin-top: 4px;
+}
+
+/* Loading State */
+.whois-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--muted);
+}
+
+.whois-loading-card svg {
+  color: var(--accent);
+}
+
+.whois-loading-card h3 {
+  color: var(--text);
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.whois-loading-card p {
+  margin: 0;
+  max-width: 540px;
+  font-size: 0.94rem;
+}
+
+.whois-results-stack {
+  display: grid;
+  gap: 18px;
+}
+
+/* KPI Grid */
+.whois-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.whois-kpi-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.whois-kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.whois-kpi-label svg {
+  color: var(--accent);
+}
+
+.whois-kpi-value {
+  font-size: 1.18rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.whois-kpi-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.whois-text-warning {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.whois-status-wrap {
+  display: flex;
+  align-items: center;
+}
+
+/* Status Badges */
+.whois-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.whois-badge-active {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.whois-badge-expiring {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.whois-badge-expired {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.whois-badge-unavailable {
+  background: #f3f4f6;
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+}
+
+/* Detail Panels */
+.whois-detail-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.whois-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 18px;
+}
+
+.whois-panel-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.whois-panel-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.whois-panel-card h3 svg {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.whois-panel-card p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+.whois-panel-card p + p {
+  margin-top: 10px;
+}
+
+.whois-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.whois-card-title-row svg {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.whois-card-title-row h3 {
+  margin: 0;
+}
+
+.whois-dl {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.whois-dl > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(223, 67, 43, 0.1);
+}
+
+.whois-dl > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.whois-dl dt {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.whois-dl dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.whois-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.whois-code-chip {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.whois-record-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.whois-record-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fffaf0;
+  border: 1px solid rgba(223, 67, 43, 0.12);
+  font-size: 0.84rem;
+}
+
+.whois-record-list li small {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+
+.whois-dns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.whois-dns-span {
+  grid-column: 1 / -1;
+}
+
+.whois-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.whois-wrap,
+.whois-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.whois-muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.whois-inline-meta {
+  margin-top: 12px !important;
+  font-size: 0.82rem !important;
+  color: var(--muted) !important;
+}
+
+.whois-inline-note {
+  margin-top: 10px !important;
+  font-size: 0.82rem !important;
+  color: #92400e !important;
+}
+
+.whois-ext-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Use Cases Grid */
+.whois-use-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.whois-use-case-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.whois-use-case-card h3 {
+  font-size: 0.96rem;
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.whois-use-case-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* How-To Steps */
+.whois-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.whois-step-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.whois-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius);
+  background: var(--gradient);
+  color: #241a0d;
+  font-weight: 900;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.whois-step-card h3 {
+  font-size: 1.02rem;
+  margin: 0 0 8px;
+}
+
+.whois-step-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* Included vs Excluded List */
+.whois-include-card h3 svg {
+  color: #15803d;
+}
+
+.whois-exclude-card h3 svg {
+  color: #b91c1c;
+}
+
+.whois-privacy-card {
+  background: #fffdf7;
+}
+
+.whois-check-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.whois-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.whois-check-list li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #15803d;
+}
+
+.whois-check-list.is-excluded li svg {
+  color: #b91c1c;
+}
+
+/* Spinner */
+.whois-spin {
+  animation: whoisSpin 0.85s linear infinite;
+}
+
+@keyframes whoisSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .whois-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .whois-steps-grid,
+  .whois-use-cases-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .whois-about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .whois-search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .whois-submit-btn {
+    width: 100%;
+  }
+
+  .whois-detail-two-col,
+  .whois-dns-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .whois-dns-span {
+    grid-column: auto;
+  }
+
+  .whois-record-list li {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .whois-kpi-grid,
+  .whois-steps-grid,
+  .whois-use-cases-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .whois-dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .whois-panel-card,
+  .whois-kpi-card,
+  .whois-step-card {
+    padding: 18px;
+  }
+}

@@ -15,17 +15,20 @@ const setMeta = (selector, attributes) => {
 
 export default function SEO({
   title,
+  exactTitle = false,
   description,
   path = '/',
+  canonicalUrl: explicitCanonical,
   image = '/vj-enterprises-logo.png',
-  type = 'website',
+  imageAlt,
+  keywords,
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   schema
 }) {
   useEffect(() => {
-    const fullTitle = title.includes(company.shortName) ? title : `${title} | ${company.name}`;
+    const fullTitle = exactTitle || title.includes(company.name) ? title : `${title} | ${company.name}`;
     const normalizedPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
-    const canonicalUrl = `${company.domain}${normalizedPath}`;
+    const canonicalUrl = explicitCanonical || `${company.domain}${normalizedPath}`;
     const imageUrl = image.startsWith('http') ? image : `${company.domain}${image}`;
 
     document.title = fullTitle;
@@ -37,6 +40,12 @@ export default function SEO({
       identity: { name: 'robots' },
       values: { content: robots }
     });
+    if (Array.isArray(keywords) && keywords.length > 0) {
+      setMeta('meta[name="keywords"]', {
+        identity: { name: 'keywords' },
+        values: { content: keywords.join(', ') }
+      });
+    }
     setMeta('meta[property="og:site_name"]', {
       identity: { property: 'og:site_name' },
       values: { content: company.name }
@@ -65,6 +74,12 @@ export default function SEO({
       identity: { property: 'og:image' },
       values: { content: imageUrl }
     });
+    if (imageAlt) {
+      setMeta('meta[property="og:image:alt"]', {
+        identity: { property: 'og:image:alt' },
+        values: { content: imageAlt }
+      });
+    }
     setMeta('meta[name="twitter:card"]', {
       identity: { name: 'twitter:card' },
       values: { content: 'summary_large_image' }
@@ -81,6 +96,12 @@ export default function SEO({
       identity: { name: 'twitter:image' },
       values: { content: imageUrl }
     });
+    if (imageAlt) {
+      setMeta('meta[name="twitter:image:alt"]', {
+        identity: { name: 'twitter:image:alt' },
+        values: { content: imageAlt }
+      });
+    }
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -100,7 +121,7 @@ export default function SEO({
       script.text = JSON.stringify(schema);
       document.head.appendChild(script);
     }
-  }, [title, description, path, image, type, robots, schema]);
+  }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, keywords, robots, schema]);
 
   return null;
 }

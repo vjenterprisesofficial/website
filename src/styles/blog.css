@@ -173,6 +173,19 @@
   margin-bottom: 24px;
 }
 
+.blog-post-content p a,
+.blog-post-content li a {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-post-content p a:hover,
+.blog-post-content li a:hover {
+  color: var(--text);
+}
+
 .blog-post-content h2 {
   font-size: 1.6rem;
   margin: 48px 0 20px;

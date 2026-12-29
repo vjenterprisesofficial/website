@@ -48,6 +48,13 @@ export const navLinks = [
   { label: "Contact", to: "/contact" },
 ];
 
+export const toolsMenu = {
+  label: "Tools",
+  items: [
+    { label: "WHOIS Lookup", to: "/tools/whois-lookup" },
+  ],
+};
+
 export const services = [
   {
     title: "Website Development",

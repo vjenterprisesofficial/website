@@ -79,6 +79,46 @@ export default function BlogPost() {
       ]
     : [blogSchema, breadcrumbSchema];
 
+  // Helper function to render inline markdown links ([label](url)) safely
+  const renderRichText = (text) => {
+    const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+    const parts = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = linkPattern.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+      const [, label, href] = match;
+      if (href.startsWith('/')) {
+        parts.push(
+          <Link key={`${match.index}-${href}`} to={href}>
+            {label}
+          </Link>
+        );
+      } else {
+        parts.push(
+          <a
+            key={`${match.index}-${href}`}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {label}
+          </a>
+        );
+      }
+      lastIndex = linkPattern.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : text;
+  };
+
   // Helper function to format list items (bold text before colon)
   const formatItemText = (text) => {
     if (text.includes(': ')) {
@@ -87,11 +127,11 @@ export default function BlogPost() {
       const desc = parts.slice(1).join(': ');
       return (
         <>
-          <strong>{title}:</strong> {desc}
+          <strong>{title}:</strong> {renderRichText(desc)}
         </>
       );
     }
-    return text;
+    return renderRichText(text);
   };
 
   return (
@@ -131,7 +171,7 @@ export default function BlogPost() {
             {post.content.map((block, index) => {
               switch (block.type) {
                 case 'paragraph':
-                  return <p key={index}>{block.text}</p>;
+                  return <p key={index}>{renderRichText(block.text)}</p>;
                 case 'heading':
                   if (block.level === 3) {
                     return <h3 key={index}>{block.text}</h3>;
