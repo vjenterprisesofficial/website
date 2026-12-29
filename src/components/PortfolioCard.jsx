@@ -3,12 +3,16 @@ import { ArrowRight, ExternalLink } from 'lucide-react';
 
 const baseUrl = import.meta.env.BASE_URL;
 
+const toWebpPath = (src) =>
+  src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
+
 export default function PortfolioCard({ project }) {
   const imageSrc = project.image
     ? project.image.startsWith('http')
       ? project.image
       : `${baseUrl}${project.image.replace(/^\//, '')}`
     : '';
+  const webpSrc = toWebpPath(imageSrc);
 
   return (
     <article className="portfolio-card">
@@ -19,15 +23,18 @@ export default function PortfolioCard({ project }) {
           <span />
         </div>
         {imageSrc ? (
-          <img
-            className="project-screenshot"
-            src={imageSrc}
-            alt={`${project.title} — ${project.category} project preview`}
-            width="640"
-            height="360"
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            {webpSrc && <source type="image/webp" srcSet={webpSrc} />}
+            <img
+              className="project-screenshot"
+              src={imageSrc}
+              alt={`${project.title} — ${project.category} project preview`}
+              width="640"
+              height="360"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         ) : (
           <div className="project-lines" aria-hidden="true">
             <span />

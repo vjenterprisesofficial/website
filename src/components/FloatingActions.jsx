@@ -21,7 +21,7 @@ export default function FloatingActions() {
         rel="noreferrer"
         aria-label="Contact on WhatsApp"
       >
-        <MessageCircle size={22} />
+        <MessageCircle size={22} aria-hidden="true" />
       </a>
       <button
         className={`back-top ${visible ? 'is-visible' : ''}`}
@@ -29,7 +29,7 @@ export default function FloatingActions() {
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="Back to top"
       >
-        <ArrowUp size={21} />
+        <ArrowUp size={21} aria-hidden="true" />
       </button>
     </div>
   );

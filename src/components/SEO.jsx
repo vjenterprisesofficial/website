@@ -64,7 +64,7 @@ export default function SEO({
     });
     setMeta('meta[property="og:type"]', {
       identity: { property: 'og:type' },
-      values: { content: 'website' }
+      values: { content: type }
     });
     setMeta('meta[property="og:url"]', {
       identity: { property: 'og:url' },
