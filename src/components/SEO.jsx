@@ -22,11 +22,12 @@ export default function SEO({
   image = '/vj-enterprises-logo.png',
   imageAlt,
   keywords,
+  type = 'website',
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   schema
 }) {
   useEffect(() => {
-    const fullTitle = exactTitle || title.includes(company.name) ? title : `${title} | ${company.name}`;
+    const fullTitle = exactTitle || title.includes(company.shortName) ? title : `${title} | ${company.name}`;
     const normalizedPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
     const canonicalUrl = explicitCanonical || `${company.domain}${normalizedPath}`;
     const imageUrl = image.startsWith('http') ? image : `${company.domain}${image}`;
@@ -121,7 +122,7 @@ export default function SEO({
       script.text = JSON.stringify(schema);
       document.head.appendChild(script);
     }
-  }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, keywords, robots, schema]);
+  }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, keywords, type, robots, schema]);
 
   return null;
 }
