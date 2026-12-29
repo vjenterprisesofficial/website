@@ -13,7 +13,15 @@ const setMeta = (selector, attributes) => {
   Object.entries(attributes.values).forEach(([key, value]) => element.setAttribute(key, value));
 };
 
-export default function SEO({ title, description, path = '/', image = '/vj-enterprises-logo.png', schema }) {
+export default function SEO({
+  title,
+  description,
+  path = '/',
+  image = '/vj-enterprises-logo.png',
+  type = 'website',
+  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  schema
+}) {
   useEffect(() => {
     const fullTitle = title.includes(company.shortName) ? title : `${title} | ${company.name}`;
     const normalizedPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
@@ -25,6 +33,18 @@ export default function SEO({ title, description, path = '/', image = '/vj-enter
       identity: { name: 'description' },
       values: { content: description }
     });
+    setMeta('meta[name="robots"]', {
+      identity: { name: 'robots' },
+      values: { content: robots }
+    });
+    setMeta('meta[property="og:site_name"]', {
+      identity: { property: 'og:site_name' },
+      values: { content: company.name }
+    });
+    setMeta('meta[property="og:locale"]', {
+      identity: { property: 'og:locale' },
+      values: { content: 'en_IN' }
+    });
     setMeta('meta[property="og:title"]', {
       identity: { property: 'og:title' },
       values: { content: fullTitle }
@@ -35,7 +55,7 @@ export default function SEO({ title, description, path = '/', image = '/vj-enter
     });
     setMeta('meta[property="og:type"]', {
       identity: { property: 'og:type' },
-      values: { content: 'website' }
+      values: { content: type }
     });
     setMeta('meta[property="og:url"]', {
       identity: { property: 'og:url' },
@@ -80,7 +100,7 @@ export default function SEO({ title, description, path = '/', image = '/vj-enter
       script.text = JSON.stringify(schema);
       document.head.appendChild(script);
     }
-  }, [title, description, path, image, schema]);
+  }, [title, description, path, image, type, robots, schema]);
 
   return null;
 }

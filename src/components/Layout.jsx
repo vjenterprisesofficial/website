@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import FloatingActions from './FloatingActions.jsx';
-import ProposalModal from './ProposalModal.jsx';
+
+const ProposalModal = lazy(() => import('./ProposalModal.jsx'));
 
 export default function Layout({ children }) {
   const [isProposalOpen, setIsProposalOpen] = useState(false);
@@ -13,12 +14,15 @@ export default function Layout({ children }) {
       <main id="main-content">{children}</main>
       <Footer />
       <FloatingActions />
-      
-      <ProposalModal 
-        isOpen={isProposalOpen} 
-        onClose={() => setIsProposalOpen(false)} 
-      />
+
+      {isProposalOpen && (
+        <Suspense fallback={null}>
+          <ProposalModal
+            isOpen={isProposalOpen}
+            onClose={() => setIsProposalOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }
-

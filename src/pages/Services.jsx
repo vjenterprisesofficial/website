@@ -778,9 +778,9 @@ export default function Services() {
               <p className="eyebrow">Client Reviews</p>
               <h2 id="srv-reviews-title">Rated 5.0 by founders, directors &amp; associations</h2>
             </div>
-            <div className="stars" aria-label="5 out of 5 stars">
+            <div className="stars" role="img" aria-label="5 out of 5 stars">
               {reviewStars.map((star) => (
-                <Star key={star} size={18} fill="currentColor" />
+                <Star key={star} size={18} fill="currentColor" aria-hidden="true" />
               ))}
             </div>
           </div>

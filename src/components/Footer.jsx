@@ -10,7 +10,18 @@ export default function Footer() {
       <div className="container footer-grid">
         <section className="footer-brand" aria-label="Company information">
           <Link className="brand" to="/">
-            <img className="brand-logo" src={`${baseUrl}vj-enterprises-logo.png`} width="50" height="50" alt="" />
+            <picture>
+              <source type="image/webp" srcSet={`${baseUrl}vj-enterprises-logo-128.webp`} />
+              <img
+                className="brand-logo"
+                src={`${baseUrl}vj-enterprises-logo-128.png`}
+                width="50"
+                height="50"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             <div className="brand-text">
               <div className="brand-name">
                 <span>VJ ENTERPRISES</span>
@@ -50,9 +61,9 @@ export default function Footer() {
         <section>
           <h2>Contact</h2>
           <ul className="footer-list contact-list">
-            <li><Mail size={17} />&nbsp;<a href={`mailto:${company.email}`}>{company.email}</a></li>
-            <li><Phone size={17} />&nbsp;<a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a></li>
-            <li><MapPin size={17} />&nbsp;<span>{company.address}</span></li>
+            <li><Mail size={17} aria-hidden="true" />&nbsp;<a href={`mailto:${company.email}`}>{company.email}</a></li>
+            <li><Phone size={17} aria-hidden="true" />&nbsp;<a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a></li>
+            <li><MapPin size={17} aria-hidden="true" />&nbsp;<span>{company.address}</span></li>
           </ul>
         </section>
       </div>
