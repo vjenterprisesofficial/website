@@ -32,19 +32,48 @@ if (!fs.existsSync(BASE_HTML_PATH)) {
 
 const baseHtml = fs.readFileSync(BASE_HTML_PATH, 'utf-8');
 
+const homeFaqs = [
+  {
+    question: 'What are the key benefits of partnering with VJ Enterprises?',
+    answer:
+      'Our mission is to empower businesses to leverage technology for growth and efficiency. We provide comprehensive digital solutions, from website development to online marketing, enabling you to focus on your core business while we handle the rest. Our team is dedicated to streamlining your operations and maximizing your digital potential.'
+  },
+  {
+    question: "How do you ensure that your team is the right fit for my company's unique needs?",
+    answer:
+      'Our team of tech-savvy developers and creative marketers brings a unique blend of expertise. We carefully select team members based on your specific needs, ensuring a personalized and effective approach to crafting digital solutions that fit your goals.'
+  },
+  {
+    question: 'Do you offer integration options for businesses that already use specific software?',
+    answer:
+      'Yes, we provide custom solutions designed to integrate effortlessly with your existing systems, ensuring minimal disruption and maximum efficiency. We tailor our modules to your specific needs, providing a seamless experience for both you and your customers.'
+  },
+  {
+    question: 'What type of technical support do you provide post-implementation?',
+    answer:
+      'Our commitment to post-implementation support is unwavering. Our dedicated team is always available to troubleshoot issues, provide system updates, and ensure optimal performance. We offer flexible engagement models to meet your specific needs.'
+  },
+  {
+    question: 'How do you ensure your software solutions are scalable as the business grows?',
+    answer:
+      'We prioritize long-term sustainability in our solutions. We design systems and websites with flexible data handling, modern technologies, and exceptional coding standards. This robust foundation ensures seamless scalability and enduring value as your business grows.'
+  }
+];
+
 // Define static routes and their SEO data
 const staticRoutes = [
   {
     path: '',
-    title: 'Digital Marketing & Web Development | VJ Enterprises',
-    description: 'Grow your business with VJ Enterprises Digital Solutions. Explore web development, digital marketing, SEO, social media management, and digital solutions.',
+    title: 'Digital Marketing Services | VJ Enterprises',
+    description: 'Grow your business with digital marketing services from VJ Enterprises Digital Solutions. Explore SEO, social media marketing, website development and more.',
     keywords: [
-      'digital marketing',
-      'web development',
+      'digital marketing services',
+      'digital marketing agency',
+      'digital marketing company',
       'SEO services',
-      'social media marketing',
-      'WordPress development',
-      'digital branding',
+      'social media marketing services',
+      'website development services',
+      'online marketing services',
       'VJ Enterprises Digital Solutions'
     ],
     schema: [
@@ -52,8 +81,10 @@ const staticRoutes = [
         '@context': 'https://schema.org',
         '@type': 'ProfessionalService',
         name: 'VJ Enterprises Digital Solutions',
+        description: 'VJ Enterprises Digital Solutions offers digital marketing services, SEO, social media marketing, website development, WordPress development, and branding solutions for growing businesses.',
         url: `${DOMAIN}/`,
         logo: `${DOMAIN}/vj-enterprises-logo.png`,
+        image: `${DOMAIN}/vj-enterprises-logo.png`,
         email: 'contact@vjenterprisesdigitalsolutions.com',
         telephone: '+91 7447411269',
         address: {
@@ -67,13 +98,37 @@ const staticRoutes = [
           'https://www.instagram.com/vjenterpri1',
           'https://www.facebook.com/vjenterpri1'
         ],
-        areaServed: ['India', 'Global']
+        areaServed: ['India', 'Global'],
+        serviceType: [
+          'Website Development',
+          'Web Application Development',
+          'SEO Services',
+          'Digital Marketing',
+          'Social Media Marketing',
+          'Google Ads',
+          'Meta Ads',
+          'Video Editing',
+          'Branding and Design',
+          'Technical Consulting'
+        ]
       },
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: 'VJ Enterprises Digital Solutions',
         url: `${DOMAIN}/`
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: homeFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer
+          }
+        }))
       }
     ]
   },

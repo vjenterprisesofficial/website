@@ -8,11 +8,13 @@
   --muted: #665b51;
   --line: rgba(223, 67, 43, 0.18);
   --accent: #e4422d;
+  --accent-text: #b82b19;
   --accent-2: #f7bf45;
   --accent-3: #101a18;
-  --warning: #f7bf45;
+  --warning: #b87600;
   --shadow: 0 18px 46px rgba(122, 78, 31, 0.12);
- --gradient: linear-gradient(135deg,rgba(252, 204, 101, 1) 37%, rgba(222, 47, 24, 1) 100%);
+  --gradient: linear-gradient(135deg, rgba(252, 204, 101, 1) 37%, rgba(222, 47, 24, 1) 100%);
+  --btn-gradient: linear-gradient(135deg, #fccc65 30%, #e45c2c 100%);
  /* #FCCC65 */
   --radius: 8px;
   --header-height: 72px;
@@ -88,10 +90,14 @@ main {
   left: 8px;
   transform: translateY(-150%);
   z-index: 1000;
-  background: var(--accent);
+  background: var(--accent-text);
   color: #ffffff;
   padding: 10px 14px;
   border-radius: var(--radius);
+}
+
+.route-loader {
+  min-height: 45vh;
 }
 
 .skip-link:focus {
@@ -161,7 +167,7 @@ main {
 .brand-tagline {
   font-size: 0.65rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   letter-spacing: 0.3px;
   text-transform: capitalize;
   max-width: 140px;
@@ -195,7 +201,7 @@ main {
 
 .nav-link:hover,
 .nav-link.active {
-  color: var(--accent);
+  color: var(--accent-text);
   background: rgba(228, 66, 45, 0.08);
 }
 
@@ -301,7 +307,7 @@ main {
 
 .btn-primary {
   color: #241a0d;
-  background: var(--gradient);
+  background: var(--btn-gradient);
   box-shadow: 0 14px 28px rgba(228, 66, 45, 0.18);
 }
 
@@ -373,7 +379,7 @@ main {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.74rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -391,8 +397,12 @@ main {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   max-width: 620px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
+.stats-row li,
 .stats-row div {
   padding: 13px;
   border: 1px solid var(--line);
@@ -617,6 +627,10 @@ h3 {
   color: var(--muted);
 }
 
+.icon-wrap {
+  margin-bottom: 8px;
+}
+
 .icon-wrap,
 .feature-card > svg,
 .detail-card > svg {
@@ -627,7 +641,7 @@ h3 {
   justify-content: center;
   border-radius: var(--radius);
   color: #241a0d;
-  background: var(--gradient);
+  background: var(--btn-gradient);
 }
 
 .benefit-list {
@@ -647,7 +661,7 @@ h3 {
 
 .text-link {
   gap: 7px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 850;
 }
 
@@ -665,7 +679,7 @@ h3 {
 
 .cta-band {
   padding: 56px 0;
-  background: var(--gradient);
+  background: var(--btn-gradient);
   color: #241a0d;
 }
 
@@ -675,7 +689,7 @@ h3 {
 }
 
 .inline-link {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -972,7 +986,7 @@ summary:focus-visible {
 }
 
 .value-card span {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 900;
 }
 
@@ -985,11 +999,11 @@ summary:focus-visible {
   border-radius: 50%;
   color: #241a0d;
   font-weight: 900;
-  background: var(--gradient);
+  background: var(--btn-gradient);
 }
 
 .team-card strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .detail-card {
@@ -1139,7 +1153,7 @@ summary:focus-visible {
 }
 
 .legal a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .footer {
@@ -1188,7 +1202,7 @@ summary:focus-visible {
 
 .footer-list a:hover,
 .social-list a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .social-list {
@@ -1548,7 +1562,7 @@ summary:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: rgba(228, 66, 45, 0.08);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -1575,7 +1589,7 @@ summary:focus-visible {
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(228, 66, 45, 0.12);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.77rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -1597,7 +1611,7 @@ summary:focus-visible {
 .benefit-item h3 {
   margin: 0 0 10px;
   font-size: 1.12rem;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .benefit-item p {

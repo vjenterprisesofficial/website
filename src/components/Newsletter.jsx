@@ -78,7 +78,7 @@ Digital growth notes for busy business owners </h2> </div>
         ? "Subscribing..."
         : "Subscribe"}
 
-      <Send size={17} />
+      <Send size={17} aria-hidden="true" />
     </button>
   </form>
 

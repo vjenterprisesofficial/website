@@ -42,7 +42,17 @@ export default function Navbar({ onGetProposalClick }) {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <nav className="navbar container" aria-label="Primary navigation">
         <Link className="brand" to="/">
-          <img className="brand-logo" src={`${baseUrl}vj-enterprises-logo.png`} width="50" height="50" alt="" />
+          <picture>
+            <source type="image/webp" srcSet={`${baseUrl}vj-enterprises-logo-128.webp`} />
+            <img
+              className="brand-logo"
+              src={`${baseUrl}vj-enterprises-logo-128.png`}
+              width="50"
+              height="50"
+              alt=""
+              decoding="async"
+            />
+          </picture>
           <div className="brand-text">
             <div className="brand-name">
               <span>VJ ENTERPRISES</span>
@@ -52,7 +62,7 @@ export default function Navbar({ onGetProposalClick }) {
           </div>
         </Link>
 
-        <div className={`nav-panel ${open ? 'is-open' : ''}`}>
+        <div id="primary-nav-panel" className={`nav-panel ${open ? 'is-open' : ''}`}>
           {navLinks.map((link) => (
             <NavLink key={link.to} className="nav-link" to={link.to}>
               {link.label}
@@ -104,8 +114,15 @@ export default function Navbar({ onGetProposalClick }) {
         </div>
 
         <div className="nav-actions">
-          <button className="icon-btn menu-btn" type="button" onClick={() => setOpen((value) => !value)} aria-label="Toggle menu" aria-expanded={open}>
-            {open ? <X size={22} /> : <Menu size={22} />}
+          <button
+            className="icon-btn menu-btn"
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="primary-nav-panel"
+          >
+            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </nav>

@@ -10,7 +10,7 @@ import CTA from '../components/CTA.jsx';
 import FAQ from '../components/FAQ.jsx';
 import TestimonialCarousel from '../components/TestimonialCarousel.jsx';
 import Newsletter from '../components/Newsletter.jsx';
-import { organizationSchema, websiteSchema } from '../assets/structuredData.js';
+import { homeFaqSchema, organizationSchema, websiteSchema } from '../assets/structuredData.js';
 import {
   company,
   homeHeroPillars,
@@ -27,13 +27,19 @@ const baseUrl = import.meta.env.BASE_URL;
 const resolveAsset = (path) =>
   path.startsWith('http') ? path : `${baseUrl}${path.replace(/^\//, '')}`;
 
+const toWebpPath = (src) =>
+  src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
+
 const getPostTimestamp = (post) => {
   const parsed = Date.parse(post.isoDate || post.date || '');
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
 export default function Home() {
-  const homeSchema = useMemo(() => [organizationSchema, websiteSchema], []);
+  const homeSchema = useMemo(
+    () => [organizationSchema, websiteSchema, homeFaqSchema],
+    []
+  );
 
   const recentArticles = useMemo(
     () =>
@@ -51,8 +57,8 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Digital Marketing & Web Development | VJ Enterprises"
-        description="Grow your business with VJ Enterprises Digital Solutions. Explore web development, digital marketing, SEO, social media management, and digital solutions."
+        title="Digital Marketing Services | VJ Enterprises"
+        description="Grow your business with digital marketing services from VJ Enterprises Digital Solutions. Explore SEO, social media marketing, website development and more."
         path="/"
         schema={homeSchema}
       />
@@ -61,10 +67,10 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Web Development &amp; Digital Marketing Agency</p>
-            <h1>Digital Marketing &amp; Web Development Solutions for Growing Businesses</h1>
+            <p className="eyebrow">Digital Marketing Agency &amp; Web Development</p>
+            <h1>Digital Marketing Services to Grow Your Business</h1>
             <p>
-              Build a stronger online presence with VJ Enterprises Digital Solutions. We help businesses grow through professional websites, digital marketing, social media management, and practical digital strategies.
+              Build a stronger online presence with digital marketing services designed around your business goals. VJ Enterprises Digital Solutions helps businesses improve visibility through SEO, social media marketing, website development, and practical digital strategies.
             </p>
             <div className="hero-actions">
               <Link className="btn btn-primary" to="/contact">
@@ -74,14 +80,14 @@ export default function Home() {
                 Explore Our Services
               </Link>
             </div>
-            <div className="stats-row" aria-label="Core service areas">
+            <ul className="stats-row" aria-label="Core service areas">
               {homeHeroPillars.map((pillar) => (
-                <div key={pillar.title}>
+                <li key={pillar.title}>
                   <strong>{pillar.title}</strong>
                   <span>{pillar.detail}</span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           <aside className="hero-visual" aria-label="How VJ Enterprises Digital Solutions delivers projects">
@@ -121,19 +127,23 @@ export default function Home() {
         <div className="container two-column">
           <div>
             <p className="eyebrow">Who We Are</p>
-            <h2>One partner for websites, search visibility, and digital marketing.</h2>
+            <h2>A digital marketing company focused on websites, search visibility, and practical growth.</h2>
             <p className="intro-links-copy">
-              Learn more <Link className="inline-link" to="/about">about our agency and team</Link>, explore our{' '}
-              <Link className="inline-link" to="/services">digital marketing and web development services</Link>, read our{' '}
+              Learn more <Link className="inline-link" to="/about">about our team and approach</Link>, explore our full suite of{' '}
+              <Link className="inline-link" to="/services">SEO, social media, and website development services</Link>, read our{' '}
+              <Link className="inline-link" to="/blog/why-business-needs-digital-presence-2027">
+                guide to building a digital presence in 2027
+              </Link>
+              , our{' '}
               <Link className="inline-link" to="/blog/choosing-the-right-wordpress-development-agency">
                 WordPress development guide
               </Link>
-              , or review our <Link className="inline-link" to="/portfolio">completed client work</Link>.
+              , or review our <Link className="inline-link" to="/portfolio">completed client portfolio</Link>.
             </p>
           </div>
           <div className="rich-text">
             <p>
-              We help businesses replace scattered digital work with a connected system: a fast, responsive website, clear messaging, search-ready structure, and reliable marketing channels.
+              We help businesses replace scattered vendor work with one connected online marketing system: a fast, responsive website, clear messaging, search-ready architecture, and tracked acquisition channels.
             </p>
             <div className="mini-grid">
               {serviceHighlights.map((item) => (
@@ -154,8 +164,8 @@ export default function Home() {
           <SectionHeader
             id="home-services-title"
             eyebrow="Services"
-            title="Our Digital Solutions for Business Growth"
-            description="Website development, WordPress builds, SEO, social media marketing, digital marketing, and branding designed for measurable business outcomes."
+            title="Professional Digital Solutions for Businesses"
+            description="Search engine optimization, social media marketing, website development, digital marketing strategy, WordPress builds, and branding tailored around your goals."
             align="center"
           />
           <div className="card-grid services-preview">
@@ -222,8 +232,8 @@ export default function Home() {
           <SectionHeader
             id="home-portfolio-title"
             eyebrow="Portfolio"
-            title="Selected websites and digital marketing work"
-            description="Real websites, custom portals, and lead generation campaigns delivered for associations and businesses."
+            title="Selected websites and online marketing work"
+            description="Websites, custom portals, and lead generation campaigns delivered for associations and businesses."
             align="center"
           />
           <div className="portfolio-grid">
@@ -250,36 +260,43 @@ export default function Home() {
             align="center"
           />
           <div className="home-blog-grid">
-            {recentArticles.map((post) => (
-              <article key={post.slug} className="home-blog-card">
-                <div className="home-blog-thumb">
-                  <img
-                    src={resolveAsset(post.image)}
-                    alt={post.imageAlt || post.title}
-                    title={post.imageTitle || post.title}
-                    width="640"
-                    height="360"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div className="home-blog-body">
-                  <div className="home-blog-meta">
-                    <span className="tag">{post.category}</span>
-                    <time dateTime={post.isoDate || post.date}>{post.date}</time>
+            {recentArticles.map((post) => {
+              const imgSrc = resolveAsset(post.image);
+              const webpSrc = toWebpPath(imgSrc);
+              return (
+                <article key={post.slug} className="home-blog-card">
+                  <div className="home-blog-thumb">
+                    <picture>
+                      {webpSrc && <source type="image/webp" srcSet={webpSrc} />}
+                      <img
+                        src={imgSrc}
+                        alt={post.imageAlt || post.title}
+                        title={post.imageTitle || post.title}
+                        width="640"
+                        height="360"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
                   </div>
-                  <h3>
-                    <Link to={`/blog/${post.slug}`}>{post.title}</Link>
-                  </h3>
-                  <p>{post.excerpt}</p>
-                  <Link className="text-link" to={`/blog/${post.slug}`}>
-                    Read More
-                    <span className="sr-only"> about {post.title}</span>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
+                  <div className="home-blog-body">
+                    <div className="home-blog-meta">
+                      <span className="tag">{post.category}</span>
+                      <time dateTime={post.isoDate || post.date}>{post.date}</time>
+                    </div>
+                    <h3>
+                      <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                    </h3>
+                    <p>{post.excerpt}</p>
+                    <Link className="text-link" to={`/blog/${post.slug}`}>
+                      Read More
+                      <span className="sr-only"> about {post.title}</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
           <div className="section-footer-cta">
             <Link className="btn btn-secondary" to="/blog">
@@ -299,7 +316,7 @@ export default function Home() {
             <p className="eyebrow">Start a Project</p>
             <h2 id="home-contact-title">Tell us what you want to build, improve, or promote.</h2>
             <p>
-              Share your website, WordPress, SEO, or digital marketing requirements and our team will follow up with practical next steps—or visit our{' '}
+              Share your SEO, social media marketing, website development, or WordPress requirements and our team will follow up with practical next steps—or visit our{' '}
               <Link className="inline-link" to="/contact">full contact page</Link>.
             </p>
           </div>

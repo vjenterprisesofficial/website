@@ -163,7 +163,7 @@ export const homeServices = [
     slug: "website-development",
     icon: Globe2,
     description:
-      "Fast, mobile-responsive websites engineered for clarity, search visibility, and lead generation.",
+      "Fast, mobile-responsive website development services engineered for clarity, search visibility, and lead generation.",
     benefits: [
       "Mobile-first responsive layout",
       "SEO-friendly page structure",
@@ -173,11 +173,11 @@ export const homeServices = [
     to: "/services",
   },
   {
-    title: "Digital Marketing",
+    title: "Digital Marketing Strategy",
     slug: "digital-marketing",
     icon: Megaphone,
     description:
-      "Goal-driven campaigns combining search, paid ads, and funnel tracking to generate qualified enquiries.",
+      "Goal-driven digital marketing strategies combining search, paid ads, and funnel tracking to generate qualified business enquiries.",
     benefits: [
       "Targeted campaign planning",
       "Google Ads & Meta Ads alignment",
@@ -191,7 +191,7 @@ export const homeServices = [
     slug: "social-media-marketing",
     icon: MessageCircle,
     description:
-      "Consistent content calendars, reels, and brand storytelling that build audience trust across social channels.",
+      "Consistent social media marketing services with planned content calendars, reels, and brand storytelling that build audience trust.",
     benefits: [
       "Planned content calendars",
       "Brand-aligned visual hooks",
@@ -205,7 +205,7 @@ export const homeServices = [
     slug: "seo-services",
     icon: Search,
     description:
-      "Technical SEO, on-page structure, and local search optimization to help customers find your business on Google.",
+      "Technical SEO services, on-page structure, and local search optimization to help customers find your business on Google.",
     benefits: [
       "Technical & on-page audits",
       "Keyword & content alignment",
