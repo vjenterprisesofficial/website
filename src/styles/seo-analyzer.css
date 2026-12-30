@@ -1,0 +1,98 @@
+/*
+ * Scoped Tailwind CSS v4 import for the Free Website SEO Analyzer.
+ * Deliberately omits Tailwind Preflight so existing VJ Enterprises global.css
+ * styles across Home, Services, Blog, and WHOIS Lookup stay untouched.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-vj-coral: #e4422d;
+  --color-vj-coral-dark: #c63522;
+  --color-vj-gold: #f7bf45;
+  --color-vj-cream: #fffaf0;
+  --color-vj-cream-alt: #fff4d9;
+  --color-vj-ink: #26221e;
+  --color-vj-muted: #665b51;
+}
+
+.seo-analyzer-root {
+  --seo-bg: #fffaf0;
+  --seo-bg-alt: #fff4d9;
+  --seo-surface: #ffffff;
+  --seo-surface-muted: #fdf7ea;
+  --seo-border: rgba(223, 67, 43, 0.18);
+  --seo-border-subtle: rgba(38, 34, 30, 0.12);
+  --seo-text: #26221e;
+  --seo-muted: #665b51;
+  background-color: var(--seo-bg);
+  color: var(--seo-text);
+}
+
+.seo-analyzer-root * {
+  box-sizing: border-box;
+}
+
+/* Smooth focus rings for keyboard navigation */
+.seo-analyzer-root button:focus-visible,
+.seo-analyzer-root input:focus-visible,
+.seo-analyzer-root textarea:focus-visible,
+.seo-analyzer-root select:focus-visible,
+.seo-analyzer-root a:focus-visible,
+.seo-analyzer-root summary:focus-visible {
+  outline: 2px solid #e4422d;
+  outline-offset: 2px;
+}
+
+.seo-card {
+  background-color: var(--seo-surface);
+  border: 1px solid var(--seo-border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(38, 34, 30, 0.06);
+}
+
+.seo-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(148, 163, 184, 0.28) 50%, rgba(148, 163, 184, 0.16) 75%);
+  background-size: 200% 100%;
+  animation: seo-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes seo-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.seo-ring-progress {
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Prevent accidental link/button global overrides inside Tailwind components */
+.seo-analyzer-root h1,
+.seo-analyzer-root h2,
+.seo-analyzer-root h3,
+.seo-analyzer-root h4,
+.seo-analyzer-root p {
+  color: inherit;
+}
+
+/* Restore comfortable prose width inside analyzer cards */
+.seo-analyzer-root .seo-card p,
+.seo-analyzer-root .seo-card h3 {
+  margin-top: 0;
+}
+
+/* Safe code snippet styling */
+.seo-code-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -8,6 +8,14 @@ import {
   WHOIS_SEO,
   buildWhoisSchemas,
 } from '../src/assets/whoisSeoData.js';
+import {
+  SEO_ANALYZER_CANONICAL_URL,
+  SEO_ANALYZER_CHECKS,
+  SEO_ANALYZER_FAQS,
+  SEO_ANALYZER_META,
+  SEO_ANALYZER_STEPS,
+  buildSeoAnalyzerSchemas,
+} from '../src/assets/seoAnalyzerData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -211,6 +219,37 @@ const staticRoutes = [
           <h2>Frequently Asked Questions</h2>
           ${WHOIS_FAQS.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join('\n          ')}
           <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/services/">Services</a> | <a href="${DOMAIN}/privacy-policy/">Privacy Policy</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
+        </section>
+      </noscript>`
+  },
+  {
+    path: 'tools/free-seo-analyzer',
+    title: SEO_ANALYZER_META.title,
+    description: SEO_ANALYZER_META.description,
+    canonical: SEO_ANALYZER_CANONICAL_URL,
+    image: SEO_ANALYZER_META.image,
+    imageAlt: SEO_ANALYZER_META.imageAlt,
+    keywords: SEO_ANALYZER_META.keywords,
+    changefreq: 'weekly',
+    priority: '0.9',
+    schema: buildSeoAnalyzerSchemas(),
+    noscript: `
+      <noscript>
+        <section style="max-width:860px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
+          <h1>Free Website SEO Analyzer</h1>
+          <p>${SEO_ANALYZER_META.description}</p>
+          <p>Run a free website SEO analysis directly in your browser using this Website SEO Audit Tool and On-Page SEO Checker. Please enable JavaScript to use the interactive analyzer and PDF export.</p>
+          <h2>How to Run a Free Website SEO Analysis</h2>
+          <ol>
+          ${SEO_ANALYZER_STEPS.map((s) => `  <li><strong>${s.title}:</strong> ${s.description}</li>`).join('\n          ')}
+          </ol>
+          <h2>What Our On-Page SEO Checker Audits</h2>
+          <ul>
+          ${SEO_ANALYZER_CHECKS.map((c) => `  <li><strong>${c.title}:</strong> ${c.detail}</li>`).join('\n          ')}
+          </ul>
+          <h2>Frequently Asked Questions</h2>
+          ${SEO_ANALYZER_FAQS.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join('\n          ')}
+          <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/tools/whois-lookup/">WHOIS Lookup</a> | <a href="${DOMAIN}/services/">SEO Services</a> | <a href="${DOMAIN}/blog/">Blog</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
         </section>
       </noscript>`
   }

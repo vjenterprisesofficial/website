@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { company, navLinks, services, socialLinks } from '../assets/siteData.js';
+import { company, navLinks, services, socialLinks, toolsMenu } from '../assets/siteData.js';
 
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -44,9 +44,17 @@ export default function Footer() {
             {navLinks.map((link) => (
               <li key={link.to}><Link to={link.to}>{link.label}</Link></li>
             ))}
-            <li><Link to="/tools/whois-lookup">WHOIS Lookup</Link></li>
             <li><Link to="/privacy-policy">Privacy Policy</Link></li>
             <li><Link to="/terms-and-conditions">Terms & Conditions</Link></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>{toolsMenu.label}</h2>
+          <ul className="footer-list">
+            {toolsMenu.items.map((tool) => (
+              <li key={tool.to}><Link to={tool.to}>{tool.label}</Link></li>
+            ))}
           </ul>
         </section>
 
