@@ -13,6 +13,7 @@ import SummerInternship from './pages/SummerInternship.jsx';
 import Blog from './pages/Blog.jsx';
 import BlogPost from './pages/BlogPost.jsx';
 import WhoisLookup from './pages/WhoisLookup.jsx';
+import SEOAnalyzer from './pages/SEOAnalyzer.tsx';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/tools/whois-lookup" element={<WhoisLookup />} />
+        <Route path="/tools/free-seo-analyzer" element={<SEOAnalyzer />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>
