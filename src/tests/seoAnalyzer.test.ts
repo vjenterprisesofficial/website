@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { validateWebsiteUrl, resolveSameOriginPath } from '../utils/urlValidator';
-import { parseHtmlSafely, validateHtmlFile, MAX_HTML_BYTES } from '../utils/htmlParser';
+import { fetchHtmlFromUrl, parseHtmlSafely, validateHtmlFile, MAX_HTML_BYTES } from '../utils/htmlParser';
 import { analyzeHtmlString } from '../services/htmlAnalyzer';
 import { CATEGORY_MAX_SCORES, getScoreBand } from '../services/seoScoring';
 
@@ -290,5 +290,77 @@ describe('htmlAnalyzer & recommendations', () => {
     if (!res.ok) return;
 
     expect(res.result.rawAnalysis.links.emptyAnchorTextCount).toBe(1);
+  });
+});
+
+describe('fetchHtmlFromUrl with Cloudflare Worker endpoint', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('retrieves HTML through configured worker endpoint for cross-origin URLs', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          finalUrl: 'https://eywa.com/',
+          statusCode: 200,
+          contentType: 'text/html; charset=utf-8',
+          byteSize: 42,
+          html: '<html><head><title>Eywa</title></head><body><h1>Hi</h1></body></html>',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const res = await fetchHtmlFromUrl(
+      'https://eywa.com',
+      undefined,
+      'https://vj-seo-html-fetcher.example.workers.dev/'
+    );
+
+    expect(res.ok).toBe(true);
+    expect(res.html).toContain('<title>Eywa</title>');
+    expect(res.finalUrl).toBe('https://eywa.com/');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const calledUrl = String(mockFetch.mock.calls[0][0]);
+    expect(calledUrl).toBe(
+      'https://vj-seo-html-fetcher.example.workers.dev/?url=https%3A%2F%2Feywa.com%2F'
+    );
+  });
+
+  it('surfaces honest blocked error when target site rejects automated retrieval', async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: false,
+          errorType: 'blocked',
+          statusCode: 403,
+          message: 'The target website blocked automated retrieval (HTTP 403).',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+    vi.stubGlobal('fetch', mockFetch);
+
+    const res = await fetchHtmlFromUrl(
+      'https://protected.example.com',
+      undefined,
+      'https://vj-seo-html-fetcher.example.workers.dev'
+    );
+
+    expect(res.ok).toBe(false);
+    expect(res.errorType).toBe('blocked');
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('reports CORS error when no worker endpoint is configured and direct fetch fails', async () => {
+    const mockFetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', mockFetch);
+
+    const res = await fetchHtmlFromUrl('https://eywa.com', undefined, '');
+    expect(res.ok).toBe(false);
+    expect(res.errorType).toBe('cors');
   });
 });

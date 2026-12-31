@@ -16,6 +16,7 @@ const SummerInternship = lazy(() => import('./pages/SummerInternship.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
 const BlogPost = lazy(() => import('./pages/BlogPost.jsx'));
 const WhoisLookup = lazy(() => import('./pages/WhoisLookup.jsx'));
+const SEOAnalyzer = lazy(() => import('./pages/SEOAnalyzer.tsx'));
 
 function RouteLoader() {
   return (

@@ -14,7 +14,7 @@ import type { AnalysisMethod } from '../types/seo';
 import { validateHtmlFile } from '../utils/htmlParser';
 
 export interface SeoInputError {
-  type: 'validation' | 'cors' | 'network' | 'http' | 'not-html' | 'empty' | 'timeout' | 'aborted' | 'parse';
+  type: 'validation' | 'cors' | 'blocked' | 'network' | 'http' | 'not-html' | 'empty' | 'timeout' | 'aborted' | 'parse';
   message: string;
 }
 
@@ -338,20 +338,20 @@ export default function SEOInput({
         </div>
       )}
 
-      {/* Honest Error & CORS Guidance Panel */}
+      {/* Honest Error & Fallback Guidance Panel */}
       {currentError && (
         <div
           role="alert"
           aria-live="assertive"
           className={[
             'mt-4 rounded-xl border p-4 text-sm',
-            currentError.type === 'cors'
+            currentError.type === 'cors' || currentError.type === 'blocked'
               ? 'border-amber-300 bg-amber-50 text-amber-950'
               : 'border-red-300 bg-red-50 text-red-900',
           ].join(' ')}
         >
           <div className="flex items-start gap-2.5">
-            {currentError.type === 'cors' ? (
+            {currentError.type === 'cors' || currentError.type === 'blocked' ? (
               <ShieldAlert size={19} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
             ) : (
               <AlertCircle size={19} className="mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
@@ -360,10 +360,16 @@ export default function SEOInput({
               <p className="font-semibold">
                 {currentError.type === 'cors'
                   ? 'Direct Browser Retrieval Blocked by CORS'
-                  : 'Unable to Analyze HTML'}
+                  : currentError.type === 'blocked'
+                    ? 'Target Website Blocked Automated Retrieval'
+                    : 'Unable to Analyze HTML'}
               </p>
               <p className="text-xs leading-relaxed opacity-90">{currentError.message}</p>
-              {(currentError.type === 'cors' || currentError.type === 'timeout' || currentError.type === 'network' || currentError.type === 'http') && (
+              {(currentError.type === 'cors' ||
+                currentError.type === 'blocked' ||
+                currentError.type === 'timeout' ||
+                currentError.type === 'network' ||
+                currentError.type === 'http') && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
                     type="button"
