@@ -249,7 +249,7 @@ const staticRoutes = [
           </ul>
           <h2>Frequently Asked Questions</h2>
           ${SEO_ANALYZER_FAQS.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join('\n          ')}
-          <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/tools/whois-lookup/">WHOIS Lookup</a> | <a href="${DOMAIN}/services/">SEO Services</a> | <a href="${DOMAIN}/blog/">Blog</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
+          <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/tools/whois-lookup/">WHOIS Lookup</a> | <a href="${DOMAIN}/services/">SEO Services</a> | <a href="${DOMAIN}/blog/seo-vs-google-ads-small-business/">SEO vs Google Ads Guide</a> | <a href="${DOMAIN}/blog/">Blog</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
         </section>
       </noscript>`
   }
@@ -406,11 +406,29 @@ for (const post of blogPosts) {
       ]
     : [blogPostingSchema, breadcrumbSchema];
 
+  const blogNoscript = `
+      <noscript>
+        <article style="max-width:820px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
+          <p><a href="${DOMAIN}/">Home</a> / <a href="${DOMAIN}/blog/">Blog</a> / ${post.title}</p>
+          <h1>${post.title}</h1>
+          <p>${postDesc}</p>
+          <p>Published ${post.date} by ${post.author}.</p>
+          ${post.content
+            .filter((b) => b.type === 'heading' || b.type === 'paragraph')
+            .slice(0, 12)
+            .map((b) => (b.type === 'heading' ? `<h${b.level || 2}>${b.text}</h${b.level || 2}>` : `<p>${b.text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')}</p>`))
+            .join('\n          ')}
+          <p><a href="${DOMAIN}/tools/free-seo-analyzer/">Analyze Your Website SEO for Free</a> | <a href="${DOMAIN}/services/">Services</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
+        </article>
+      </noscript>`;
+
   const seoHtml = generateSeoHtml(postTitle, postDesc, routePath, {
     type: 'article',
     image: post.image,
+    imageAlt: post.imageAlt || post.title,
     keywords: post.keywords,
-    schema: postSchema
+    schema: postSchema,
+    noscript: blogNoscript
   });
 
   fs.writeFileSync(path.join(dirPath, 'index.html'), seoHtml, 'utf-8');

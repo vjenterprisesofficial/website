@@ -353,6 +353,37 @@ export default function SEOAnalyzer() {
         </div>
       </section>
 
+      {/* Educational Guide Cross-Link Section */}
+      <section
+        className="border-t border-black/10 py-12"
+        style={{ backgroundColor: 'var(--seo-bg)' }}
+        id="seo-vs-google-ads-guide"
+      >
+        <div className="container">
+          <div className="mx-auto max-w-4xl">
+            <div className="seo-card flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
+              <div className="max-w-2xl">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#e4422d]">
+                  Strategy Guide
+                </span>
+                <h2 className="mt-2 text-xl font-extrabold text-[var(--seo-text)] sm:text-2xl">
+                  SEO vs Google Ads: Which Should You Choose?
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--seo-muted)]">
+                  Not sure whether your business should invest in SEO or Google Ads? Explore our detailed comparison to understand which strategy suits your business goals.
+                </p>
+              </div>
+              <Link
+                to="/blog/seo-vs-google-ads-small-business/"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#e4422d] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#c63522]"
+              >
+                Read SEO vs Google Ads Guide
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FAQ Section */}
       <section
         className="border-t border-black/10 py-14"
