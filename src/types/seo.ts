@@ -292,7 +292,7 @@ export interface HtmlFetchResult {
   html?: string;
   finalUrl?: string;
   contentType?: string;
-  errorType?: 'validation' | 'cors' | 'network' | 'http' | 'not-html' | 'empty' | 'timeout' | 'aborted';
+  errorType?: 'validation' | 'cors' | 'blocked' | 'network' | 'http' | 'not-html' | 'empty' | 'timeout' | 'aborted';
   statusCode?: number;
   message?: string;
   isSameOrigin?: boolean;

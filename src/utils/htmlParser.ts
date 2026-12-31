@@ -156,13 +156,40 @@ export async function readHtmlFile(file: File): Promise<string> {
   });
 }
 
+const DEFAULT_HTML_FETCH_ENDPOINT =
+  'https://vj-seo-html-fetcher.vjenterprises-official.workers.dev';
+
+interface WorkerFetchResponse {
+  ok: boolean;
+  html?: string;
+  finalUrl?: string;
+  contentType?: string;
+  byteSize?: number;
+  statusCode?: number;
+  errorType?: HtmlFetchResult['errorType'];
+  message?: string;
+}
+
+function getConfiguredFetchEndpoint(override?: string): string {
+  if (typeof override === 'string') return override.trim().replace(/\/+$/, '');
+  const envUrl = import.meta.env?.VITE_HTML_FETCH_ENDPOINT;
+  if (typeof envUrl === 'string' && envUrl.trim()) {
+    return envUrl.trim().replace(/\/+$/, '');
+  }
+  return DEFAULT_HTML_FETCH_ENDPOINT;
+}
+
 /**
- * Attempts to retrieve a page's HTML directly via browser fetch().
- * Never uses public CORS proxies. Gracefully explains CORS or network blocks.
+ * Attempts to retrieve a page's HTML.
+ * - For same-origin URLs: fetches directly via browser fetch().
+ * - For cross-origin URLs: uses your configured Cloudflare Worker endpoint
+ *   (VITE_HTML_FETCH_ENDPOINT) if set; otherwise attempts direct CORS fetch.
+ * - Never uses unsafe public CORS proxies.
  */
 export async function fetchHtmlFromUrl(
   rawUrl: string,
-  externalSignal?: AbortSignal
+  externalSignal?: AbortSignal,
+  endpointOverride?: string
 ): Promise<HtmlFetchResult> {
   const validation = validateWebsiteUrl(rawUrl);
   if (!validation.valid || !validation.normalizedUrl) {
@@ -172,6 +199,10 @@ export async function fetchHtmlFromUrl(
       message: validation.error ?? 'Invalid URL.',
     };
   }
+
+  const workerEndpoint = !validation.isSameOrigin
+    ? getConfiguredFetchEndpoint(endpointOverride)
+    : '';
 
   const controller = new AbortController();
   let timedOut = false;
@@ -185,6 +216,65 @@ export async function fetchHtmlFromUrl(
   externalSignal?.addEventListener('abort', forwardAbort, { once: true });
 
   try {
+    // 1. Cross-origin fetch through owner-controlled Cloudflare Worker
+    if (workerEndpoint) {
+      const proxyUrl = `${workerEndpoint}/?url=${encodeURIComponent(validation.normalizedUrl)}`;
+      const response = await fetch(proxyUrl, {
+        method: 'GET',
+        credentials: 'omit',
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      let payload: WorkerFetchResponse;
+      try {
+        payload = (await response.json()) as WorkerFetchResponse;
+      } catch {
+        return {
+          ok: false,
+          errorType: 'network',
+          statusCode: response.status,
+          isSameOrigin: false,
+          message: `The HTML fetch service returned an invalid response (HTTP ${response.status}). Please try uploading or pasting the HTML.`,
+        };
+      }
+
+      if (!payload.ok || !payload.html) {
+        return {
+          ok: false,
+          errorType: payload.errorType ?? (response.status === 403 ? 'blocked' : 'http'),
+          statusCode: payload.statusCode ?? response.status,
+          finalUrl: payload.finalUrl ?? validation.normalizedUrl,
+          contentType: payload.contentType,
+          isSameOrigin: false,
+          message:
+            payload.message ??
+            'Could not retrieve HTML from the target website. Try uploading the HTML file or pasting the page source.',
+        };
+      }
+
+      const byteSize = getUtf8ByteLength(payload.html);
+      if (byteSize > MAX_HTML_BYTES) {
+        return {
+          ok: false,
+          errorType: 'http',
+          isSameOrigin: false,
+          message: `The fetched HTML (${(byteSize / (1024 * 1024)).toFixed(2)} MB) exceeds the 5 MB browser limit.`,
+        };
+      }
+
+      return {
+        ok: true,
+        html: payload.html,
+        finalUrl: payload.finalUrl || validation.normalizedUrl,
+        contentType: payload.contentType,
+        isSameOrigin: false,
+      };
+    }
+
+    // 2. Direct browser fetch (same-origin, or cross-origin when no Worker is configured)
     const response = await fetch(validation.normalizedUrl, {
       method: 'GET',
       mode: validation.isSameOrigin ? 'same-origin' : 'cors',
