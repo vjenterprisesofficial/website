@@ -9,6 +9,11 @@ import {
   buildWhoisSchemas,
 } from '../src/assets/whoisSeoData.js';
 import {
+  WEB_DEV_CANONICAL_URL,
+  WEB_DEV_FAQS,
+  WEB_DEV_SEO,
+  buildWebDevSchemas,
+} from '../src/assets/websiteDevelopmentData.js';
   SEO_ANALYZER_CANONICAL_URL,
   SEO_ANALYZER_CHECKS,
   SEO_ANALYZER_FAQS,
@@ -163,6 +168,28 @@ const staticRoutes = [
         ]
       }
     ]
+  },
+  {
+    path: 'services/website-development',
+    title: WEB_DEV_SEO.title,
+    description: WEB_DEV_SEO.description,
+    canonical: WEB_DEV_CANONICAL_URL,
+    image: WEB_DEV_SEO.image,
+    imageAlt: WEB_DEV_SEO.imageAlt,
+    keywords: WEB_DEV_SEO.keywords,
+    changefreq: 'monthly',
+    priority: '0.9',
+    schema: buildWebDevSchemas(),
+    noscript: `
+      <noscript>
+        <section style="max-width:860px;margin:0 auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
+          <h1>Professional Website Development Services That Help Your Business Grow</h1>
+          <p>${WEB_DEV_SEO.description}</p>
+          <h2>Frequently Asked Questions</h2>
+          ${WEB_DEV_FAQS.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join('\n          ')}
+          <p><a href="${DOMAIN}/">Home</a> | <a href="${DOMAIN}/services/">Services</a> | <a href="${DOMAIN}/portfolio/">Portfolio</a> | <a href="${DOMAIN}/contact/">Contact</a></p>
+        </section>
+      </noscript>`
   },
   {
     path: 'portfolio',

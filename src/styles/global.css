@@ -1212,10 +1212,22 @@ summary:focus-visible {
 }
 
 .social-list a {
-  padding: 8px 10px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.social-list a:hover {
+  border-color: var(--accent);
+  background: rgba(228, 66, 45, 0.08);
+  transform: translateY(-2px);
 }
 
 .footer-bottom {

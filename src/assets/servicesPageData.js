@@ -138,6 +138,7 @@ export const serviceLines = [
       "Landing Page Systems",
     ],
     ctaLabel: "Explore web development",
+    detailPath: "/services/website-development",
     image: "/portfolio/saas-landing.png",
     imageAlt: "Custom high-converting website and SaaS interface built by VJ Enterprises",
     badgeLabel: "Performance First",

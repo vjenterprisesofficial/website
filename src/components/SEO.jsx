@@ -21,6 +21,7 @@ export default function SEO({
   canonicalUrl: explicitCanonical,
   image = '/vj-enterprises-logo.png',
   imageAlt,
+  type = 'website',
   keywords,
   type = 'website',
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
@@ -122,6 +123,7 @@ export default function SEO({
       script.text = JSON.stringify(schema);
       document.head.appendChild(script);
     }
+  }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, type, keywords, robots, schema]);
   }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, keywords, type, robots, schema]);
 
   return null;

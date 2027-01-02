@@ -640,13 +640,29 @@ export default function Services() {
                   </ul>
 
                   <div className="srv-band-actions">
-                    <button
-                      type="button"
-                      className="srv-band-cta"
-                      onClick={() => scrollToScoping(line.serviceValue)}
-                    >
-                      {line.ctaLabel} <ArrowRight size={17} />
-                    </button>
+                    {line.detailPath ? (
+                      <>
+                        <Link className="srv-band-cta" to={line.detailPath}>
+                          {line.ctaLabel} <ArrowRight size={17} />
+                        </Link>
+                        <button
+                          type="button"
+                          className="text-link"
+                          style={{ background: 'none', border: 0, padding: '8px 4px' }}
+                          onClick={() => scrollToScoping(line.serviceValue)}
+                        >
+                          Request a quote <ArrowRight size={15} />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="srv-band-cta"
+                        onClick={() => scrollToScoping(line.serviceValue)}
+                      >
+                        {line.ctaLabel} <ArrowRight size={17} />
+                      </button>
+                    )}
                   </div>
                 </div>
 
