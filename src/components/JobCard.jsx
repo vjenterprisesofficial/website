@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from "react";
 import { MapPin, Clock, CheckCircle2 } from "lucide-react";
 

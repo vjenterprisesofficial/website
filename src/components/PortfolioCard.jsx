@@ -1,7 +1,5 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
-
-const baseUrl = import.meta.env.BASE_URL;
 
 const toWebpPath = (src) =>
   src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
@@ -10,7 +8,7 @@ export default function PortfolioCard({ project }) {
   const imageSrc = project.image
     ? project.image.startsWith('http')
       ? project.image
-      : `${baseUrl}${project.image.replace(/^\//, '')}`
+      : `/${project.image.replace(/^\//, '')}`
     : '';
   const webpSrc = toWebpPath(imageSrc);
 
@@ -63,7 +61,7 @@ export default function PortfolioCard({ project }) {
               Visit Website <ExternalLink size={15} aria-hidden="true" />
             </a>
           )}
-          <Link className="text-link" to="/portfolio">
+          <Link className="text-link" href="/portfolio">
             View Project Details
             <span className="sr-only"> for {project.title}</span>
             <ArrowRight size={16} aria-hidden="true" />

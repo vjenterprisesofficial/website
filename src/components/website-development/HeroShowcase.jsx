@@ -1,7 +1,5 @@
 import { Globe2, Lock, Smartphone } from 'lucide-react';
 
-const baseUrl = import.meta.env.BASE_URL;
-
 /**
  * Original layered desktop browser + mobile preview composition
  * showcasing approved VJ Enterprises Digital Solutions website assets.
@@ -25,9 +23,9 @@ export default function HeroShowcase() {
 
         <div className="wd-browser-viewport">
           <picture>
-            <source type="image/webp" srcSet={`${baseUrl}portfolio/swami-connector-640.webp`} />
+            <source type="image/webp" srcSet="/portfolio/swami-connector-640.webp" />
             <img
-              src={`${baseUrl}portfolio/swami-connector.png`}
+              src="/portfolio/swami-connector.png"
               alt="Desktop business website preview developed by VJ Enterprises Digital Solutions for Swami Connector"
               width="640"
               height="400"
@@ -49,9 +47,9 @@ export default function HeroShowcase() {
         <div className="wd-phone-notch" />
         <div className="wd-phone-screen">
           <picture>
-            <source type="image/webp" srcSet={`${baseUrl}portfolio/karate-bharat-640.webp`} />
+            <source type="image/webp" srcSet="/portfolio/karate-bharat-640.webp" />
             <img
-              src={`${baseUrl}portfolio/karate-bharat.png`}
+              src="/portfolio/karate-bharat.png"
               alt=""
               width="240"
               height="180"

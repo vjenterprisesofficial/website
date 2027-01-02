@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export default function CTA({
@@ -14,7 +14,7 @@ export default function CTA({
           <h2>{heading}</h2>
           <p>{description}</p>
         </div>
-        <Link className="btn btn-light" to={to}>
+        <Link className="btn btn-light" href={to}>
           {ctaLabel} <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>

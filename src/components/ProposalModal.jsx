@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { X, CheckCircle2, AlertCircle, Briefcase } from 'lucide-react';
 import { services } from '../assets/siteData.js';

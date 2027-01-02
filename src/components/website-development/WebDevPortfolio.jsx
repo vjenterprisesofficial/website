@@ -1,10 +1,8 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
-const baseUrl = import.meta.env.BASE_URL;
-
 const resolveImage = (src) =>
-  src && !src.startsWith('http') ? `${baseUrl}${src.replace(/^\//, '')}` : src || '';
+  src && !src.startsWith('http') ? `/${src.replace(/^\//, '')}` : src || '';
 
 const toWebpSrc = (src) =>
   src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
@@ -74,7 +72,7 @@ export default function WebDevPortfolio({ projects = [] }) {
                 </div>
               )}
 
-              <Link className="wd-showcase-link" to="/portfolio">
+              <Link className="wd-showcase-link" href="/portfolio">
                 <span>View Project</span>
                 <span className="wd-showcase-arrow" aria-hidden="true">
                   <ArrowUpRight size={17} />
