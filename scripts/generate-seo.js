@@ -14,6 +14,7 @@ import {
   WEB_DEV_SEO,
   buildWebDevSchemas,
 } from '../src/assets/websiteDevelopmentData.js';
+import {
   SEO_ANALYZER_CANONICAL_URL,
   SEO_ANALYZER_CHECKS,
   SEO_ANALYZER_FAQS,

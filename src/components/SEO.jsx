@@ -23,7 +23,6 @@ export default function SEO({
   imageAlt,
   type = 'website',
   keywords,
-  type = 'website',
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   schema
 }) {
@@ -124,7 +123,6 @@ export default function SEO({
       document.head.appendChild(script);
     }
   }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, type, keywords, robots, schema]);
-  }, [title, exactTitle, description, path, explicitCanonical, image, imageAlt, keywords, type, robots, schema]);
 
   return null;
 }
