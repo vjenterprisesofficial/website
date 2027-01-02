@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 
 export default function ServiceCard({ service }) {
@@ -20,7 +20,7 @@ export default function ServiceCard({ service }) {
           </li>
         ))}
       </ul>
-      <Link className="text-link" to={target}>
+      <Link className="text-link" href={target}>
         {service.cta}
         <span className="sr-only"> about {service.title}</span>
         <ArrowRight size={17} aria-hidden="true" />

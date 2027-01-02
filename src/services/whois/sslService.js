@@ -17,7 +17,9 @@ import { fetchWithTimeout } from './domainUtils.js';
 const DEFAULT_SSL_API_URL = 'https://api.domainee.dev/v1/tools/ssl-check';
 
 export function getSslApiUrl() {
-  const configured = import.meta.env?.VITE_SSL_CHECK_API_URL;
+  const configured =
+    (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_SSL_CHECK_API_URL) ||
+    (typeof process !== 'undefined' && process.env?.VITE_SSL_CHECK_API_URL);
   if (typeof configured === 'string' && configured.trim().startsWith('https://')) {
     return configured.trim().replace(/\/$/, '');
   }

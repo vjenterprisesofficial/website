@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect } from "react";
 import { X, CheckCircle2, AlertCircle, Info, FileText } from "lucide-react";
 import { submitJobApplication } from "../api/contactService.js";

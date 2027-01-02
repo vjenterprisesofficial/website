@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function ConsultationCTA() {
@@ -23,14 +23,14 @@ export default function ConsultationCTA() {
 
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
-            to="/contact"
+            href="/contact"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#e4422d] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#f7bf45] hover:text-[#26221e]"
           >
             <span>Get Free SEO Consultation</span>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <Link
-            to="/services"
+            href="/services"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
           >
             <span>Explore Our Services</span>

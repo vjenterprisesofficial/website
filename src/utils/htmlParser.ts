@@ -172,7 +172,9 @@ interface WorkerFetchResponse {
 
 function getConfiguredFetchEndpoint(override?: string): string {
   if (typeof override === 'string') return override.trim().replace(/\/+$/, '');
-  const envUrl = import.meta.env?.VITE_HTML_FETCH_ENDPOINT;
+  const envUrl =
+    (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_HTML_FETCH_ENDPOINT) ||
+    (typeof process !== 'undefined' && process.env?.VITE_HTML_FETCH_ENDPOINT);
   if (typeof envUrl === 'string' && envUrl.trim()) {
     return envUrl.trim().replace(/\/+$/, '');
   }

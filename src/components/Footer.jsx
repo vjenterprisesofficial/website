@@ -1,8 +1,6 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { company, navLinks, services, socialLinks, toolsMenu } from '../assets/siteData.js';
-
-const baseUrl = import.meta.env.BASE_URL;
 
 const socialIcons = {
   LinkedIn: (
@@ -32,12 +30,12 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-grid">
         <section className="footer-brand" aria-label="Company information">
-          <Link className="brand" to="/">
+          <Link className="brand" href="/">
             <picture>
-              <source type="image/webp" srcSet={`${baseUrl}vj-enterprises-logo-128.webp`} />
+              <source type="image/webp" srcSet="/vj-enterprises-logo-128.webp" />
               <img
                 className="brand-logo"
-                src={`${baseUrl}vj-enterprises-logo-128.png`}
+                src="/vj-enterprises-logo-128.png"
                 width="50"
                 height="50"
                 alt=""
@@ -74,10 +72,10 @@ export default function Footer() {
           <h2>Quick Links</h2>
           <ul className="footer-list">
             {navLinks.map((link) => (
-              <li key={link.to}><Link to={link.to}>{link.label}</Link></li>
+              <li key={link.to}><Link href={link.to}>{link.label}</Link></li>
             ))}
-            <li><Link to="/privacy-policy">Privacy Policy</Link></li>
-            <li><Link to="/terms-and-conditions">Terms & Conditions</Link></li>
+            <li><Link href="/privacy-policy">Privacy Policy</Link></li>
+            <li><Link href="/terms-and-conditions">Terms &amp; Conditions</Link></li>
           </ul>
         </section>
 
@@ -85,7 +83,7 @@ export default function Footer() {
           <h2>{toolsMenu.label}</h2>
           <ul className="footer-list">
             {toolsMenu.items.map((tool) => (
-              <li key={tool.to}><Link to={tool.to}>{tool.label}</Link></li>
+              <li key={tool.to}><Link href={tool.to}>{tool.label}</Link></li>
             ))}
           </ul>
         </section>
@@ -96,7 +94,7 @@ export default function Footer() {
             {services.slice(0, 7).map((service) => (
               <li key={service.slug}>
                 <Link
-                  to={
+                  href={
                     service.slug === 'website-development'
                       ? '/services/website-development'
                       : '/services'
@@ -119,7 +117,7 @@ export default function Footer() {
         </section>
       </div>
       <div className="footer-bottom container">
-        <span>Copyright &copy; {new Date().getFullYear()} {company.name}. All rights reserved.</span>
+        <span>Copyright &copy; 2020 - {new Date().getFullYear()} {company.name}. All rights reserved.</span>
       </div>
     </footer>
   );

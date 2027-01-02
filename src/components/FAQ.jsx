@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import SectionHeader from './SectionHeader.jsx';
 import { faqs } from '../assets/siteData.js';
