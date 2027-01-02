@@ -38,3 +38,10 @@ jobs:
           publish_dir: ./out
           cname: vjenterprisesdigitalsolutions.com
           enable_jekyll: false
+
+      - name: Wait for GitHub Pages propagation
+        run: sleep 45
+
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: npm run indexnow
