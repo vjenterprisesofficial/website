@@ -52,6 +52,7 @@ export const toolsMenu = {
   label: "Tools",
   items: [
     { label: "WHOIS Lookup", to: "/tools/whois-lookup" },
+    { label: "Free SEO Analyzer", to: "/tools/free-seo-analyzer" },
   ],
 };
 

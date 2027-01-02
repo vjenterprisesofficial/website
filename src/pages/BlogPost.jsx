@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Calendar, User, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, User, Clock, ChevronRight } from 'lucide-react';
 import SEO from '../components/SEO.jsx';
 import CTA from '../components/CTA.jsx';
 import NotFound from './NotFound.jsx';
@@ -10,9 +10,30 @@ import '../styles/blog.css';
 
 const baseUrl = import.meta.env.BASE_URL;
 
+const toWebpPath = (src) =>
+  src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
+
+const getPostTimestamp = (post) => {
+  const parsed = Date.parse(post.isoDate || post.date || '');
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
 export default function BlogPost() {
   const { slug } = useParams();
   const post = blogPosts.find((p) => p.slug === slug);
+
+  const relatedPosts = useMemo(() => {
+    if (!post) return [];
+    return blogPosts
+      .filter((item) => item.slug !== post.slug)
+      .map((item, index) => ({ item, index }))
+      .sort((a, b) => {
+        const diff = getPostTimestamp(b.item) - getPostTimestamp(a.item);
+        return diff !== 0 ? diff : b.index - a.index;
+      })
+      .slice(0, 3)
+      .map(({ item }) => item);
+  }, [post]);
 
   if (!post) {
     return <NotFound />;
@@ -141,20 +162,37 @@ export default function BlogPost() {
         description={post.metaDescription}
         path={`/blog/${post.slug}`}
         image={post.image}
+        imageAlt={post.imageAlt || post.title}
+        keywords={post.keywords}
+        type="article"
         schema={schema}
       />
 
       <article className="blog-post-container container">
-        <Link className="back-to-blog-btn" to="/blog">
-          <ArrowLeft size={16} /> Back to Blog
-        </Link>
+        <nav className="blog-breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <Link to="/">Home</Link>
+            </li>
+            <li aria-hidden="true" className="blog-breadcrumb-sep">
+              <ChevronRight size={14} />
+            </li>
+            <li>
+              <Link to="/blog">Blog</Link>
+            </li>
+            <li aria-hidden="true" className="blog-breadcrumb-sep">
+              <ChevronRight size={14} />
+            </li>
+            <li aria-current="page">{post.title}</li>
+          </ol>
+        </nav>
 
         <header className="blog-post-header">
           <div className="blog-post-meta">
             <span className="blog-post-category">{post.category}</span>
-            <span><Calendar size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> {post.date}</span>
-            <span><Clock size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> {post.readTime}</span>
-            <span><User size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> By {post.author}</span>
+            <span><Calendar size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> <time dateTime={post.isoDate || post.date}>{post.date}</time></span>
+            <span><Clock size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> {post.readTime}</span>
+            <span><User size={14} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '4px' }} /> By {post.author}</span>
           </div>
           <h1>{post.title}</h1>
         </header>
@@ -165,6 +203,9 @@ export default function BlogPost() {
             src={imageSrc}
             alt={post.imageAlt || post.title}
             title={post.imageTitle || post.title}
+            width="1344"
+            height="756"
+            decoding="async"
           />
 
           <div className="blog-post-content">
@@ -198,13 +239,13 @@ export default function BlogPost() {
                   );
                 case 'table':
                   return (
-                    <div key={index} className="blog-table-wrap">
-                      <table className="blog-table">
+                    <div key={index} className="blog-table-wrap" role="region" aria-label="Comparison table" tabIndex={0}>
+                      <table className={`blog-table${block.headers?.length >= 3 ? ' blog-table-multi' : ''}`}>
                         {block.headers?.length > 0 && (
                           <thead>
                             <tr>
                               {block.headers.map((header) => (
-                                <th key={header}>{header}</th>
+                                <th key={header} scope="col">{header}</th>
                               ))}
                             </tr>
                           </thead>
@@ -290,9 +331,67 @@ export default function BlogPost() {
                 </span>
               ))}
             </div>
+            <div className="blog-post-back-row">
+              <Link className="back-to-blog-btn" to="/blog">
+                <ArrowLeft size={16} aria-hidden="true" /> Back to All Articles
+              </Link>
+            </div>
           </footer>
         </div>
       </article>
+
+      {relatedPosts.length > 0 && (
+        <section className="section alt blog-related-section" aria-labelledby="related-articles-heading">
+          <div className="container">
+            <h2 id="related-articles-heading" className="blog-related-heading">Related Articles</h2>
+            <div className="blog-grid blog-related-grid">
+              {relatedPosts.map((related) => {
+                const relImg = related.image.startsWith('http')
+                  ? related.image
+                  : `${baseUrl}${related.image.replace(/^\//, '')}`;
+                const relWebp = toWebpPath(relImg);
+                return (
+                  <article key={related.slug} className="blog-card">
+                    <div className="blog-card-image-wrap">
+                      <picture>
+                        {relWebp && <source type="image/webp" srcSet={relWebp} />}
+                        <img
+                          className="blog-card-image"
+                          src={relImg}
+                          alt={related.imageAlt || related.title}
+                          title={related.imageTitle || related.title}
+                          width="640"
+                          height="360"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
+                    </div>
+                    <div className="blog-card-content">
+                      <div className="blog-card-meta">
+                        <span className="blog-card-category">{related.category}</span>
+                        <span>{related.readTime}</span>
+                      </div>
+                      <h3 className="blog-card-title">
+                        <Link to={`/blog/${related.slug}`}>{related.title}</Link>
+                      </h3>
+                      <p className="blog-card-excerpt">{related.excerpt}</p>
+                      <div className="blog-card-footer">
+                        <time className="blog-card-date" dateTime={related.isoDate || related.date}>
+                          <Calendar size={14} aria-hidden="true" /> {related.date}
+                        </time>
+                        <Link className="blog-card-link" to={`/blog/${related.slug}`}>
+                          Read More <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       <CTA />
     </>
