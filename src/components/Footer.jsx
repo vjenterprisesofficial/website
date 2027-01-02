@@ -54,7 +54,17 @@ export default function Footer() {
           <h2>Services</h2>
           <ul className="footer-list">
             {services.slice(0, 7).map((service) => (
-              <li key={service.slug}><Link to="/services">{service.title}</Link></li>
+              <li key={service.slug}>
+                <Link
+                  to={
+                    service.slug === 'website-development'
+                      ? '/services/website-development'
+                      : '/services'
+                  }
+                >
+                  {service.title}
+                </Link>
+              </li>
             ))}
           </ul>
         </section>

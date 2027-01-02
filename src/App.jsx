@@ -15,6 +15,8 @@ import Blog from './pages/Blog.jsx';
 import BlogPost from './pages/BlogPost.jsx';
 import WhoisLookup from './pages/WhoisLookup.jsx';
 
+const WebsiteDevelopment = lazy(() => import('./pages/WebsiteDevelopment.jsx'));
+
 export default function App() {
   return (
     <Layout>
@@ -22,6 +24,14 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
+        <Route
+          path="/services/website-development"
+          element={
+            <Suspense fallback={<div className="route-loader" aria-busy="true" />}>
+              <WebsiteDevelopment />
+            </Suspense>
+          }
+        />
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/careers" element={<Career />} />
         <Route path="/contact" element={<Contact />} />
