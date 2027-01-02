@@ -165,30 +165,38 @@ export const WEB_DEV_TECH_GROUPS = [
     category: 'Frontend Development',
     description: 'Modern interfaces built for speed, responsiveness, and maintainability.',
     items: [
-      { name: 'React', role: 'UI Library' },
-      { name: 'JavaScript', role: 'Interactivity' },
-      { name: 'Vite', role: 'Build Tool' },
-      { name: 'HTML5', role: 'Semantic Markup' },
-      { name: 'CSS3', role: 'Responsive Styling' },
+      { name: 'React', role: 'UI Library', logo: '/tech/react.svg' },
+      { name: 'Next.js', role: 'React Framework', logo: '/tech/nextjs.svg' },
+      { name: 'Angular', role: 'Frontend Framework', logo: '/tech/angular.svg' },
+      { name: 'JavaScript', role: 'Interactivity', logo: '/tech/javascript.svg' },
+      { name: 'Vite', role: 'Build Tool', logo: '/tech/vite.svg' },
+      { name: 'HTML5', role: 'Semantic Markup', logo: '/tech/html5.svg' },
+      { name: 'CSS3', role: 'Responsive Styling', logo: '/tech/css3.svg' },
     ],
   },
   {
     category: 'CMS & E-commerce',
     description: 'Flexible publishing and online storefront platforms for growing teams.',
     items: [
-      { name: 'WordPress', role: 'CMS Platform' },
-      { name: 'WooCommerce', role: 'E-commerce' },
-      { name: 'Custom PHP', role: 'Custom Themes & Logic' },
+      { name: 'WordPress', role: 'CMS Platform', logo: '/tech/wordpress.svg' },
+      { name: 'WooCommerce', role: 'E-commerce', logo: '/tech/woocommerce.svg' },
+      { name: 'Shopify', role: 'E-commerce Platform', logo: '/tech/shopify.svg' },
+      { name: 'OpenCart', role: 'E-commerce CMS', logo: '/tech/opencart.svg' },
+      { name: 'Wix', role: 'Website Builder', logo: '/tech/wix.svg' },
+      { name: 'Custom PHP', role: 'Custom Themes & Logic', logo: '/tech/php.svg' },
     ],
   },
   {
     category: 'Backend, APIs & Workflow',
-    description: 'Reliable tooling for integrations, collaboration, and interface planning.',
+    description: 'Reliable tooling for integrations, deployment, and interface planning.',
     items: [
-      { name: 'Node.js', role: 'Server Runtime' },
-      { name: 'REST APIs', role: 'Integrations' },
-      { name: 'Git', role: 'Version Control' },
-      { name: 'Figma', role: 'UI/UX Design' },
+      { name: 'Node.js', role: 'Server Runtime', logo: '/tech/nodejs.svg' },
+      { name: 'Java', role: 'Backend Language', logo: '/tech/java.svg' },
+      { name: 'Spring Boot', role: 'Java Framework', logo: '/tech/springboot.svg' },
+      { name: 'Docker', role: 'Containerization', logo: '/tech/docker.svg' },
+      { name: 'REST APIs', role: 'Integrations', logo: '/tech/openapi.svg' },
+      { name: 'Git', role: 'Version Control', logo: '/tech/git.svg' },
+      { name: 'Figma', role: 'UI/UX Design', logo: '/tech/figma.svg' },
     ],
   },
 ];
@@ -322,25 +330,25 @@ export const WEB_DEV_FAQS = [
 ];
 
 /**
- * Generates JSON-LD structured data matching visible page content 1:1.
+ * Generates linked JSON-LD @graph structured data matching visible page content 1:1.
  * Shared across React WebDevSeo.jsx and static HTML pre-rendering.
  */
 export function buildWebDevSchemas() {
-  return [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Service',
-      '@id': `${WEB_DEV_CANONICAL_URL}#service`,
-      name: 'Website Development Services',
-      serviceType: 'Website Development Services',
-      description: WEB_DEV_SEO.description,
-      url: WEB_DEV_CANONICAL_URL,
-      areaServed: ['India', 'Global'],
-      provider: {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
         '@type': 'ProfessionalService',
+        '@id': `${SITE_DOMAIN}/#organization`,
         name: SITE_NAME,
         url: `${SITE_DOMAIN}/`,
-        logo: `${SITE_DOMAIN}/vj-enterprises-logo.png`,
+        logo: {
+          '@type': 'ImageObject',
+          '@id': `${SITE_DOMAIN}/#logo`,
+          url: `${SITE_DOMAIN}/vj-enterprises-logo.png`,
+          caption: `${SITE_NAME} Logo`,
+        },
+        image: { '@id': `${SITE_DOMAIN}/#logo` },
         email: 'contact@vjenterprisesdigitalsolutions.com',
         telephone: '+91 7447411269',
         address: {
@@ -349,55 +357,105 @@ export function buildWebDevSchemas() {
           addressRegion: 'Uttar Pradesh',
           addressCountry: 'India',
         },
+        sameAs: [
+          'https://www.linkedin.com/company/vjenterpri1',
+          'https://www.instagram.com/vjenterpri1',
+          'https://www.facebook.com/vjenterpri1',
+        ],
       },
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'Website Development Solutions',
-        itemListElement: WEB_DEV_SERVICES.map((item) => ({
-          '@type': 'Offer',
-          itemOffered: {
-            '@type': 'Service',
-            name: item.title,
-            description: item.description,
+      {
+        '@type': 'ImageObject',
+        '@id': `${WEB_DEV_CANONICAL_URL}#primaryimage`,
+        url: `${SITE_DOMAIN}${WEB_DEV_SEO.image}`,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_DOMAIN}/#website`,
+        url: `${SITE_DOMAIN}/`,
+        name: SITE_NAME,
+        publisher: { '@id': `${SITE_DOMAIN}/#organization` },
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${WEB_DEV_CANONICAL_URL}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${SITE_DOMAIN}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Services',
+            item: `${SITE_DOMAIN}/services/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'Website Development Services',
+            item: WEB_DEV_CANONICAL_URL,
+          },
+        ],
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${WEB_DEV_CANONICAL_URL}#webpage`,
+        url: WEB_DEV_CANONICAL_URL,
+        name: WEB_DEV_SEO.title,
+        description: WEB_DEV_SEO.description,
+        isPartOf: { '@id': `${SITE_DOMAIN}/#website` },
+        primaryImageOfPage: { '@id': `${WEB_DEV_CANONICAL_URL}#primaryimage` },
+        about: { '@id': `${WEB_DEV_CANONICAL_URL}#service` },
+        mainEntity: { '@id': `${WEB_DEV_CANONICAL_URL}#service` },
+        breadcrumb: { '@id': `${WEB_DEV_CANONICAL_URL}#breadcrumb` },
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'Service',
+        '@id': `${WEB_DEV_CANONICAL_URL}#service`,
+        name: 'Website Development Services',
+        serviceType: [
+          'Website Development Services',
+          'Business Website Development',
+          'Custom Website Development',
+          'E-commerce Website Development',
+          'Website Redesign Services',
+          'Responsive Website Development',
+          'Website Maintenance',
+        ],
+        description: WEB_DEV_SEO.description,
+        url: WEB_DEV_CANONICAL_URL,
+        provider: { '@id': `${SITE_DOMAIN}/#organization` },
+        brand: { '@id': `${SITE_DOMAIN}/#organization` },
+        areaServed: ['India', 'Global'],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Website Development Solutions',
+          itemListElement: WEB_DEV_SERVICES.map((item) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: item.title,
+              description: item.description,
+            },
+          })),
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${WEB_DEV_CANONICAL_URL}#faq`,
+        mainEntity: WEB_DEV_FAQS.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
           },
         })),
       },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: `${SITE_DOMAIN}/`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Services',
-          item: `${SITE_DOMAIN}/services/`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: 'Website Development Services',
-          item: WEB_DEV_CANONICAL_URL,
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: WEB_DEV_FAQS.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer,
-        },
-      })),
-    },
-  ];
+    ],
+  };
 }

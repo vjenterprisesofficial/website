@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -10,8 +10,8 @@ const toWebpSrc = (src) =>
   src && !src.startsWith('http') ? src.replace(/\.(png|jpe?g)$/i, '-640.webp') : '';
 
 /**
- * Reusable portfolio grid displaying verified website development projects.
- * Renders nothing if no projects are provided (never publishes placeholder entries).
+ * Alternating enterprise-style portfolio showcase displaying verified
+ * website development projects from VJ Enterprises Digital Solutions.
  */
 export default function WebDevPortfolio({ projects = [] }) {
   if (!projects.length) {
@@ -19,58 +19,67 @@ export default function WebDevPortfolio({ projects = [] }) {
   }
 
   return (
-    <div className="wd-portfolio-grid">
+    <div className="wd-showcase-list">
       {projects.map((project, idx) => {
         const imageSrc = resolveImage(project.image);
         const webpSrc = toWebpSrc(imageSrc);
+        const isReversed = idx % 2 === 1;
 
         return (
           <article
             key={project.title}
-            className="wd-project-card"
+            className={`wd-showcase-item ${isReversed ? 'is-reversed' : ''}`}
             data-wd-reveal=""
-            style={{ '--wd-delay': `${(idx % 2) * 80}ms` }}
           >
-            <div className="wd-project-media">
-              <div className="wd-project-chrome" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="wd-project-img-wrap">
-                {imageSrc && (
-                  <picture>
-                    {webpSrc && <source type="image/webp" srcSet={webpSrc} />}
-                    <img
-                      src={imageSrc}
-                      alt={`${project.title} — ${project.category} project developed by VJ Enterprises Digital Solutions`}
-                      width="640"
-                      height="400"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
-                )}
+            <div className="wd-showcase-media">
+              <div className="wd-showcase-frame">
+                <div className="wd-showcase-chrome" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <small>{project.category}</small>
+                </div>
+                <div className="wd-showcase-img-wrap">
+                  {imageSrc && (
+                    <picture>
+                      {webpSrc && <source type="image/webp" srcSet={webpSrc} />}
+                      <img
+                        src={imageSrc}
+                        alt={`${project.title} — ${project.category} project developed by VJ Enterprises Digital Solutions`}
+                        width="640"
+                        height="400"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </picture>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="wd-project-body">
-              <span className="wd-project-cat">{project.category}</span>
+            <div className="wd-showcase-copy">
+              <div className="wd-showcase-meta">
+                <span className="wd-showcase-index">0{idx + 1}</span>
+                <span className="wd-showcase-cat">{project.category}</span>
+              </div>
+
               <h3>{project.title}</h3>
               <p>{project.description}</p>
 
               {Array.isArray(project.tech) && project.tech.length > 0 && (
-                <div className="wd-project-tech" aria-label={`Technologies used for ${project.title}`}>
+                <div className="wd-showcase-tech" aria-label={`Technologies used for ${project.title}`}>
                   {project.tech.map((item) => (
                     <span key={item}>{item}</span>
                   ))}
                 </div>
               )}
 
-              <Link className="wd-project-link" to="/portfolio">
-                View Project
-                <span className="sr-only">: {project.title}</span>
-                <ArrowRight size={16} aria-hidden="true" />
+              <Link className="wd-showcase-link" to="/portfolio">
+                <span>View Project</span>
+                <span className="wd-showcase-arrow" aria-hidden="true">
+                  <ArrowUpRight size={17} />
+                </span>
+                <span className="sr-only"> — {project.title}</span>
               </Link>
             </div>
           </article>

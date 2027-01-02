@@ -5,24 +5,27 @@ import {
   Briefcase,
   Building2,
   Check,
-  CheckCircle2,
   Code2,
   GraduationCap,
+  Home,
   MapPin,
   RefreshCw,
   Rocket,
   ShoppingBag,
   ShoppingCart,
   Smartphone,
+  Star,
   Store,
   Utensils,
   Wrench,
 } from 'lucide-react';
 import WebDevSeo from '../components/website-development/WebDevSeo.jsx';
+import HeroProposalForm from '../components/website-development/HeroProposalForm.jsx';
 import HeroShowcase from '../components/website-development/HeroShowcase.jsx';
 import WebDevPortfolio from '../components/website-development/WebDevPortfolio.jsx';
 import WebDevFaq from '../components/website-development/WebDevFaq.jsx';
 import { company, portfolio, testimonials } from '../assets/siteData.js';
+import { trustedBrands } from '../assets/servicesPageData.js';
 import {
   WEB_DEV_BENEFITS,
   WEB_DEV_FAQS,
@@ -30,7 +33,6 @@ import {
   WEB_DEV_PROCESS_STEPS,
   WEB_DEV_SERVICES,
   WEB_DEV_TECH_GROUPS,
-  WEB_DEV_TRUST_PILLARS,
 } from '../assets/websiteDevelopmentData.js';
 import '../styles/website-development.css';
 
@@ -54,27 +56,92 @@ const iconMap = {
   MapPin,
 };
 
+const heroBackdropColumns = [
+  [
+    'portfolio/swami-connector-640.webp',
+    'portfolio/nunchaku-india-640.webp',
+    'portfolio/saas-landing-640.webp',
+  ],
+  [
+    'portfolio/karate-bharat-640.webp',
+    'portfolio/nunchaku-haryana-640.webp',
+    'portfolio/brand-refresh-640.webp',
+  ],
+  [
+    'portfolio/saas-landing-640.webp',
+    'portfolio/admin-workflow-640.webp',
+    'portfolio/swami-connector-640.webp',
+  ],
+  [
+    'portfolio/seo-growth-640.webp',
+    'portfolio/karate-bharat-640.webp',
+    'portfolio/nunchaku-india-640.webp',
+  ],
+];
+
 export default function WebsiteDevelopment() {
   const pageRef = useRef(null);
   const [isProposalOpen, setIsProposalOpen] = useState(false);
+  const [selectedServicePreset, setSelectedServicePreset] = useState('');
+  const [activeTechCategory, setActiveTechCategory] = useState('All');
 
-  // Only show verified website development projects from existing siteData
+  // Verified website development projects only
   const websiteProjects = useMemo(
     () => portfolio.filter((project) => project.category === 'Websites'),
     []
   );
 
-  // Only show verified web-development testimonials from existing siteData
+  // Verified website development client testimonials only
   const websiteTestimonials = useMemo(
     () =>
       testimonials.filter(
         (item) =>
-          item.name === 'Babul Verma' || item.name === 'Rohit'
+          item.name === 'Babul Verma' ||
+          item.name === 'R P Sharma' ||
+          item.name === 'Rohit'
       ),
     []
   );
 
-  // Subtle GPU-friendly scroll reveal respecting prefers-reduced-motion
+  const techCategories = useMemo(
+    () => ['All', ...WEB_DEV_TECH_GROUPS.map((g) => g.category)],
+    []
+  );
+
+  const flattenedTech = useMemo(
+    () =>
+      WEB_DEV_TECH_GROUPS.flatMap((group) =>
+        group.items.map((item) => ({
+          ...item,
+          category: group.category,
+        }))
+      ),
+    []
+  );
+
+  const visibleTech = useMemo(
+    () =>
+      activeTechCategory === 'All'
+        ? flattenedTech
+        : flattenedTech.filter((item) => item.category === activeTechCategory),
+    [activeTechCategory, flattenedTech]
+  );
+
+  const scrollToProposalForm = (servicePreset = '') => {
+    if (servicePreset) {
+      setSelectedServicePreset(servicePreset);
+    }
+    const formCard = document.getElementById('wd-proposal-form');
+    if (formCard) {
+      formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const nameInput = document.getElementById('wd-name');
+      if (nameInput) {
+        window.setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+      }
+    }
+  };
+
+  // Smooth scroll reveal respecting prefers-reduced-motion
   useEffect(() => {
     const root = pageRef.current;
     if (!root) return undefined;
@@ -98,7 +165,7 @@ export default function WebsiteDevelopment() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -109,129 +176,99 @@ export default function WebsiteDevelopment() {
     <div ref={pageRef} className="wd-page">
       <WebDevSeo />
 
-      {/* 1. HERO SECTION */}
+      {/* 1. DARK FULL-WIDTH HERO + INLINE PROPOSAL FORM */}
       <section className="wd-hero" aria-labelledby="wd-hero-heading">
+        <div className="wd-hero-backdrop" aria-hidden="true">
+          {heroBackdropColumns.map((colImages, colIdx) => (
+            <div
+              key={colIdx}
+              className={`wd-hero-bg-col wd-hero-bg-col-${colIdx + 1}`}
+            >
+              <div className="wd-hero-bg-track">
+                {[0, 1].map((copyIdx) =>
+                  colImages.map((src, imgIdx) => (
+                    <img
+                      key={`${colIdx}-${copyIdx}-${imgIdx}`}
+                      src={`${baseUrl}${src}`}
+                      alt=""
+                      loading="eager"
+                      decoding="async"
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="wd-hero-overlay" aria-hidden="true" />
+
         <div className="container">
           <nav className="wd-breadcrumb wd-anim-1" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span aria-hidden="true">/</span>
+            <Link to="/">
+              <Home size={14} aria-hidden="true" />
+              <span>Home</span>
+            </Link>
+            <span className="wd-breadcrumb-sep" aria-hidden="true">
+              &gt;
+            </span>
             <Link to="/services">Services</Link>
-            <span aria-hidden="true">/</span>
+            <span className="wd-breadcrumb-sep" aria-hidden="true">
+              &gt;
+            </span>
             <span aria-current="page">Website Development Services</span>
           </nav>
 
           <div className="wd-hero-grid">
             <div>
-              <p className="wd-hero-badge wd-anim-1">
-                <span className="wd-hero-dot" aria-hidden="true" />
-                Website Development Services
-              </p>
+              <p className="wd-hero-eyebrow wd-anim-1">Website Development Services</p>
 
               <h1 id="wd-hero-heading" className="wd-hero-title wd-anim-2">
                 Professional Website Development Services{' '}
-                <span className="wd-hero-accent">That Help Your Business Grow</span>
+                <span>That Help Your Business Grow</span>
               </h1>
 
-              <div className="wd-hero-copy wd-anim-3">
-                <p>
-                  Build a powerful online presence with professional website development services from VJ Enterprises Digital Solutions.
-                </p>
-                <p>
-                  We create responsive, user-friendly, and scalable websites designed around your business goals—from small business website development to custom portals and e-commerce builds.
-                </p>
-              </div>
-
-              <div className="wd-hero-actions wd-anim-4">
-                <Link className="btn btn-primary wd-hero-btn-primary" to="/contact">
-                  Get a Free Consultation <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <a className="btn btn-secondary wd-hero-btn-secondary" href="#wd-portfolio">
-                  Explore Our Work
-                </a>
-              </div>
-
-              <ul className="wd-hero-proof wd-anim-4" aria-label="Core development standards">
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>Responsive across devices</span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>SEO-friendly structure</span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>Clean, maintainable code</span>
-                </li>
-              </ul>
-            </div>
-
-            <HeroShowcase />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. TRUST SECTION */}
-      <section className="wd-section wd-section-dark" aria-labelledby="wd-trust-heading">
-        <div className="wd-trust-glow" aria-hidden="true" />
-        <div className="container">
-          <div className="wd-section-head is-split" data-wd-reveal="">
-            <div>
-              <p className="wd-eyebrow">
-                <span className="wd-eyebrow-line" aria-hidden="true" />
-                Trusted Approach
+              <p className="wd-hero-desc wd-anim-3">
+                Build a powerful online presence with professional website development services from VJ Enterprises Digital Solutions. We create responsive, user-friendly, and scalable websites designed around your business goals—from small business website development to custom portals and e-commerce stores.
               </p>
-              <h2 id="wd-trust-heading" className="wd-heading-lg">
-                Your Partner for Professional Website Development
-              </h2>
-            </div>
-            <p className="wd-lead">
-              As a practical website development company serving businesses across India, VJ Enterprises Digital Solutions pairs clean front-end engineering with thoughtful UX and transparent communication.
-            </p>
-          </div>
 
-          <div className="wd-trust-grid">
-            {WEB_DEV_TRUST_PILLARS.map((pillar, idx) => (
-              <article
-                key={pillar.id}
-                className="wd-trust-card"
-                data-wd-reveal=""
-                style={{ '--wd-delay': `${idx * 60}ms` }}
-              >
-                <span className="wd-trust-num" aria-hidden="true">
-                  0{idx + 1}
-                </span>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.description}</p>
-              </article>
-            ))}
-          </div>
-
-          {websiteTestimonials.length > 0 && (
-            <div className="wd-trust-bar" data-wd-reveal="">
-              <div>
-                <p className="wd-trust-bar-label">Client Feedback</p>
-                <p className="wd-trust-bar-title">
-                  Feedback from organizations we have built websites for
-                </p>
+              <div className="wd-hero-links wd-anim-4">
+                <a className="wd-hero-link-ghost" href="#wd-portfolio">
+                  Explore Our Work <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <Link className="wd-hero-link-ghost" to="/contact">
+                  Contact Our Team
+                </Link>
               </div>
-              <div className="wd-quote-strip">
-                {websiteTestimonials.map((item) => (
-                  <figure key={item.name} className="wd-mini-quote">
-                    <blockquote>“{item.quote}”</blockquote>
-                    <figcaption>
-                      <strong>{item.name}</strong>
-                      <span>{item.role}</span>
-                    </figcaption>
-                  </figure>
+            </div>
+
+            <HeroProposalForm selectedServicePreset={selectedServicePreset} />
+          </div>
+
+          <div className="wd-hero-marquee-wrap wd-anim-4" aria-label="Trusted by growing brands and organizations">
+            <p className="wd-hero-marquee-label">Trusted by growing brands &amp; organizations</p>
+            <div className="wd-hero-marquee">
+              <div className="wd-hero-marquee-track">
+                {[0, 1].map((copyIdx) => (
+                  <ul
+                    key={copyIdx}
+                    className="wd-hero-marquee-list"
+                    aria-hidden={copyIdx === 1 ? 'true' : undefined}
+                  >
+                    {trustedBrands.map((brand) => (
+                      <li key={`${copyIdx}-${brand.name}`} className="wd-hero-marquee-item">
+                        <span className="wd-hero-marquee-dot" aria-hidden="true" />
+                        <span>{brand.name}</span>
+                      </li>
+                    ))}
+                  </ul>
                 ))}
               </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* 3. WEBSITE DEVELOPMENT SERVICES */}
+      {/* 2. WEBSITE DEVELOPMENT SERVICES (6 ENTERPRISE CARDS) */}
       <section className="wd-section" aria-labelledby="wd-services-heading">
         <div className="container">
           <div className="wd-section-head is-center" data-wd-reveal="">
@@ -281,7 +318,7 @@ export default function WebsiteDevelopment() {
                   <button
                     type="button"
                     className="wd-service-cta"
-                    onClick={() => setIsProposalOpen(true)}
+                    onClick={() => scrollToProposalForm(service.title)}
                   >
                     {service.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
                   </button>
@@ -292,43 +329,31 @@ export default function WebsiteDevelopment() {
         </div>
       </section>
 
-      {/* 4. WHY CHOOSE US */}
+      {/* 5. DARK ALTERNATING PORTFOLIO SHOWCASE */}
+      {websiteProjects.length > 0 && (
+        <section
+          id="wd-portfolio"
+          className="wd-section wd-section-dark"
+          aria-labelledby="wd-portfolio-heading"
+        >
+          <div className="wd-portfolio-glow" aria-hidden="true" />
+          <div className="container">
+            <div className="wd-section-head is-center" data-wd-reveal="">
+              <h2 id="wd-portfolio-heading" className="wd-heading-lg">
+                Our Website Development Work
+              </h2>
+            </div>
+
+            <WebDevPortfolio projects={websiteProjects} />
+          </div>
+        </section>
+      )}
+
+      {/* 6. WHY CHOOSE US (STICKY MOCKUP + HAIRLINE BENEFITS) */}
       <section className="wd-section wd-section-tint" aria-labelledby="wd-why-heading">
         <div className="container wd-why-grid">
-          <div className="wd-why-visual" data-wd-reveal="">
-            <div className="wd-arch-card">
-              <div className="wd-arch-head">
-                <span>Modern Web Architecture</span>
-                <span>{company.shortName}</span>
-              </div>
-              <div className="wd-arch-img">
-                <picture>
-                  <source type="image/webp" srcSet={`${baseUrl}portfolio/saas-landing-640.webp`} />
-                  <img
-                    src={`${baseUrl}portfolio/saas-landing.png`}
-                    alt="Clean modern business website interface demonstrating clear typography and user-centered layout"
-                    width="640"
-                    height="400"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              </div>
-              <div className="wd-arch-pillars">
-                <div>
-                  <strong>Clarity</strong>
-                  <span>Structured UX</span>
-                </div>
-                <div>
-                  <strong>Speed</strong>
-                  <span>Lean assets</span>
-                </div>
-                <div>
-                  <strong>Growth</strong>
-                  <span>SEO-ready base</span>
-                </div>
-              </div>
-            </div>
+          <div className="wd-why-sticky" data-wd-reveal="">
+            <HeroShowcase />
           </div>
 
           <div data-wd-reveal="">
@@ -340,19 +365,16 @@ export default function WebsiteDevelopment() {
               Why Choose VJ Enterprises Digital Solutions?
             </h2>
             <p className="wd-lead">
-              A dependable website does more than look modern—it communicates your value clearly, loads smoothly on every screen, and supports long-term business growth.
+              A dependable website communicates your value clearly, adapts cleanly to every device, and supports long-term business growth without unnecessary complexity.
             </p>
 
-            <div className="wd-benefits-list">
-              {WEB_DEV_BENEFITS.map((benefit) => (
-                <article key={benefit.id} className="wd-benefit-item">
-                  <div className="wd-benefit-head">
-                    <span className="wd-benefit-check" aria-hidden="true">
-                      <Check size={14} />
-                    </span>
-                    <h3>{benefit.title}</h3>
-                  </div>
-                  <p>{benefit.description}</p>
+            <div className="wd-benefits-stack">
+              {WEB_DEV_BENEFITS.map((benefit, idx) => (
+                <article key={benefit.id} className="wd-benefit-row">
+                  <span className="wd-benefit-num" aria-hidden="true">
+                    0{idx + 1}
+                  </span>
+                  <h3>{benefit.title}</h3>
                 </article>
               ))}
             </div>
@@ -360,7 +382,7 @@ export default function WebsiteDevelopment() {
         </div>
       </section>
 
-      {/* 5. TECHNOLOGIES SECTION */}
+      {/* 7. TECHNOLOGIES SECTION (INTERACTIVE FILTER TABS) */}
       <section className="wd-section wd-section-white" aria-labelledby="wd-tech-heading">
         <div className="container">
           <div className="wd-section-head is-split" data-wd-reveal="">
@@ -374,80 +396,59 @@ export default function WebsiteDevelopment() {
               </h2>
             </div>
             <p className="wd-lead">
-              We select the right platform for your business—whether a custom React build, a flexible WordPress website, or a WooCommerce storefront—so your site stays maintainable.
+              We choose the platform that fits your business—whether a custom React build, a flexible WordPress site, or a WooCommerce online store.
             </p>
           </div>
 
-          <div className="wd-tech-groups">
-            {WEB_DEV_TECH_GROUPS.map((group, idx) => (
-              <article
-                key={group.category}
-                className="wd-tech-group"
-                data-wd-reveal=""
-                style={{ '--wd-delay': `${idx * 70}ms` }}
+          <div className="wd-tech-tabs" role="tablist" aria-label="Filter technologies by category">
+            {techCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={activeTechCategory === category}
+                className={`wd-tech-tab ${activeTechCategory === category ? 'is-active' : ''}`}
+                onClick={() => setActiveTechCategory(category)}
               >
-                <div className="wd-tech-group-head">
-                  <h3>{group.category}</h3>
-                  <p>{group.description}</p>
-                </div>
+                {category}
+              </button>
+            ))}
+          </div>
 
-                <div className="wd-tech-grid">
-                  {group.items.map((tech) => (
-                    <div key={tech.name} className="wd-tech-card">
-                      <strong>{tech.name}</strong>
-                      <span>{tech.role}</span>
-                    </div>
-                  ))}
+          <div className="wd-tech-logo-grid" role="tabpanel">
+            {visibleTech.map((tech) => (
+              <div key={`${tech.category}-${tech.name}`} className="wd-tech-logo-cell">
+                <div className="wd-tech-logo-wrap">
+                  <img
+                    src={`${baseUrl}${tech.logo.replace(/^\//, '')}`}
+                    alt={`${tech.name} official logo`}
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
-              </article>
+                <span className="wd-tech-logo-name">{tech.name}</span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 6. PORTFOLIO SECTION */}
-      {websiteProjects.length > 0 && (
-        <section id="wd-portfolio" className="wd-section" aria-labelledby="wd-portfolio-heading">
-          <div className="container">
-            <div className="wd-section-head is-split" data-wd-reveal="">
-              <div>
-                <p className="wd-eyebrow">
-                  <span className="wd-eyebrow-line" aria-hidden="true" />
-                  Selected Projects
-                </p>
-                <h2 id="wd-portfolio-heading" className="wd-heading-lg">
-                  Our Website Development Work
-                </h2>
-              </div>
-              <div>
-                <p className="wd-lead" style={{ marginBottom: '14px' }}>
-                  Explore real websites and portals developed by our team for associations, organizations, and B2B businesses.
-                </p>
-                <Link className="text-link" to="/portfolio">
-                  Browse full portfolio <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            <WebDevPortfolio projects={websiteProjects} />
-          </div>
-        </section>
-      )}
-
-      {/* 7. DEVELOPMENT PROCESS */}
+      {/* 8. DARK 5-STEP PROCESS TIMELINE */}
       <section className="wd-section wd-section-dark" aria-labelledby="wd-process-heading">
         <div className="wd-process-glow" aria-hidden="true" />
         <div className="container">
           <div className="wd-section-head is-center" data-wd-reveal="">
             <p className="wd-eyebrow">
               <span className="wd-eyebrow-line" aria-hidden="true" />
-              How We Work
+              Our Process
             </p>
             <h2 id="wd-process-heading" className="wd-heading-lg">
               Our Website Development Process
             </h2>
             <p className="wd-lead">
-              A clear, structured workflow that keeps business owners informed from initial discovery through launch and post-launch support.
+              A clear, stage-by-stage workflow that keeps you informed from discovery through launch and agreed support.
             </p>
           </div>
 
@@ -457,7 +458,7 @@ export default function WebsiteDevelopment() {
                 key={item.step}
                 className="wd-process-step"
                 data-wd-reveal=""
-                style={{ '--wd-delay': `${idx * 65}ms` }}
+                style={{ '--wd-delay': `${idx * 60}ms` }}
               >
                 <span className="wd-process-num" aria-hidden="true">
                   {item.step}
@@ -470,64 +471,94 @@ export default function WebsiteDevelopment() {
         </div>
       </section>
 
-      {/* 8. INDUSTRIES SECTION */}
+      {/* 9. INDUSTRIES SECTION */}
       <section className="wd-section wd-section-tint" aria-labelledby="wd-industries-heading">
         <div className="container">
-          <div className="wd-section-head is-split" data-wd-reveal="">
-            <div>
-              <p className="wd-eyebrow">
-                <span className="wd-eyebrow-line" aria-hidden="true" />
-                Business Solutions
-              </p>
-              <h2 id="wd-industries-heading" className="wd-heading-lg">
-                Website Development Solutions for Different Businesses
-              </h2>
-            </div>
-            <p className="wd-lead">
-              Whether you need business website development, an online storefront, or custom website development tailored to your workflows, we structure pages around how your customers browse and enquire.
+          <div className="wd-section-head is-center" data-wd-reveal="">
+            <p className="wd-eyebrow">
+              <span className="wd-eyebrow-line" aria-hidden="true" />
+              Business Solutions
             </p>
+            <h2 id="wd-industries-heading" className="wd-heading-lg">
+              Website Development Solutions for Different Businesses
+            </h2>
           </div>
 
           <div className="wd-industries-grid">
             {WEB_DEV_INDUSTRIES.map((industry, idx) => {
               const Icon = iconMap[industry.iconName] || Building2;
               return (
-                <article
+                <div
                   key={industry.id}
-                  className="wd-industry-card"
+                  className="wd-industry-svg-item"
                   data-wd-reveal=""
                   style={{ '--wd-delay': `${(idx % 4) * 55}ms` }}
                 >
-                  <div className="wd-industry-icon" aria-hidden="true">
-                    <Icon size={20} />
+                  <div className="wd-industry-svg-wrap" aria-hidden="true">
+                    <Icon size={64} strokeWidth={1.55} />
                   </div>
                   <h3>{industry.name}</h3>
-                  <p>{industry.description}</p>
-                </article>
+                </div>
               );
             })}
 
-            <article
-              className="wd-industry-card wd-industry-cta-card"
+            <button
+              type="button"
+              className="wd-industry-svg-item wd-industry-svg-cta"
               data-wd-reveal=""
               style={{ '--wd-delay': '180ms' }}
+              onClick={() => scrollToProposalForm()}
             >
-              <div>
-                <h3>Have a Unique Requirement?</h3>
-                <p>
-                  Share your goals and we will suggest the right structure and platform for your website.
-                </p>
+              <div className="wd-industry-svg-wrap" aria-hidden="true">
+                <ArrowRight size={56} strokeWidth={1.55} />
               </div>
-              <Link className="text-link" to="/contact" style={{ marginTop: '18px' }}>
-                Discuss your project <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </article>
+              <h3>Custom Requirement</h3>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* 9. FAQ SECTION */}
-      <section className="wd-section wd-section-white" aria-labelledby="wd-faq-heading">
+      {/* 10. VERIFIED CLIENT REVIEWS */}
+      {websiteTestimonials.length > 0 && (
+        <section className="wd-section wd-section-white" aria-labelledby="wd-reviews-heading">
+          <div className="container">
+            <div className="wd-section-head is-center" data-wd-reveal="">
+              <p className="wd-eyebrow">
+                <span className="wd-eyebrow-line" aria-hidden="true" />
+                Client Feedback
+              </p>
+              <h2 id="wd-reviews-heading" className="wd-heading-lg">
+                What Clients Say About Our Website Work
+              </h2>
+            </div>
+
+            <div className="wd-reviews-grid">
+              {websiteTestimonials.map((item, idx) => (
+                <figure
+                  key={item.name}
+                  className="wd-review-card"
+                  data-wd-reveal=""
+                  style={{ '--wd-delay': `${idx * 70}ms` }}
+                >
+                  <div className="wd-review-stars" role="img" aria-label={`${item.rating} out of 5 stars`}>
+                    {Array.from({ length: item.rating }, (_, i) => (
+                      <Star key={i} size={15} fill="currentColor" aria-hidden="true" />
+                    ))}
+                  </div>
+                  <blockquote>“{item.quote}”</blockquote>
+                  <figcaption>
+                    <strong>{item.name}</strong>
+                    <span>{item.role}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 11. STICKY SPLIT FAQ */}
+      <section className="wd-section wd-section-tint" aria-labelledby="wd-faq-heading">
         <div className="container wd-faq-layout">
           <div className="wd-faq-sidebar" data-wd-reveal="">
             <p className="wd-eyebrow">
@@ -538,13 +569,13 @@ export default function WebsiteDevelopment() {
               Frequently Asked Questions About Website Development Services
             </h2>
             <p className="wd-lead">
-              Practical answers to help you plan your website scope, technology choices, and ongoing support.
+              Clear answers to help you plan your website scope, technology choices, and post-launch support.
             </p>
 
             <div className="wd-faq-card">
               <strong>Need clarity on your project?</strong>
               <p>
-                Talk with our team about your goals, current website, or redesign plans.
+                Talk directly with our team about your goals, current website, or redesign plans.
               </p>
               <Link className="btn btn-primary" to="/contact" style={{ width: '100%' }}>
                 Get a Free Consultation <ArrowRight size={16} aria-hidden="true" />
@@ -556,7 +587,7 @@ export default function WebsiteDevelopment() {
         </div>
       </section>
 
-      {/* 10. FINAL CTA SECTION */}
+      {/* 12. FINAL HIGH-CONTRAST CTA */}
       <section className="wd-final-cta" aria-labelledby="wd-cta-heading">
         <div className="container">
           <div className="wd-cta-box" data-wd-reveal="">
@@ -577,7 +608,7 @@ export default function WebsiteDevelopment() {
               <div className="wd-cta-actions">
                 <button
                   type="button"
-                  className="btn btn-primary wd-hero-btn-primary"
+                  className="btn btn-primary wd-btn-lg"
                   onClick={() => setIsProposalOpen(true)}
                 >
                   Request a Free Quote <ArrowRight size={18} aria-hidden="true" />
